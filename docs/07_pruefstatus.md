@@ -26,7 +26,7 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 |---|---|---|
 | A1 | „HTML/Java“ = HTML5 + JavaScript + WebGL | Softwarekonzept ändert sich (Kapitel 1.2) |
 | A2 | 33 mm Dicke und 640×480-Querformat sind dir lieber als ein flacheres Gerät mit Hochformat-Display | anderes Display, neues Gehäuse |
-| A3 | Drucker: FDM, Düse 0,4 mm, Bett mindestens 160 × 90 mm, PLA oder PETG | Teile teilen oder drehen |
+| A3 | Drucker: FDM, Düse 0,4 mm, Bett mindestens 160 × 90 mm, PLA oder PETG | bei kleinerem Bett müssen die Schalen geteilt werden (Neukonstruktion der Trennstelle) |
 | A4 | Markt Deutschland, Preise in Euro | Bezugsquellen und Summe |
 | A5 | Sockel der Pi-Stiftleiste 2,54 mm, Pi-Platine 1,5 mm dick | Lage des microSD-Schlitzes und der Pi-Stützen (± 0,5 mm) – Parameter `pi_hdr_base`, `pi_t` |
 | A6 | 32-Bit-System spart auf 512 MB spürbar Speicher | sonst 64 Bit nehmen |

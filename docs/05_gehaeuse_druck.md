@@ -74,7 +74,7 @@ Teilevolumen zusammen 110 cm³ → etwa 110–140 g Filament [S]. Druckzeit insg
 | Größe | Annahme [A] | Begründung |
 |---|---|---|
 | Verfahren | Schmelzschichtung (FDM), Düse 0,4 mm | Standard bei Heimdruckern |
-| Bauraum | mindestens 160 × 90 mm Grundfläche | größtes Teil 157 × 83 mm; **bei 150-mm-Betten diagonal legen oder Rückfrage 3 beantworten** |
+| Bauraum | mindestens 160 × 90 mm Grundfläche (z. B. 180 × 180 mm) | größtes Teil 157 × 83 mm. **Auf ein 150 × 150-mm-Bett passen die Schalen nicht, auch nicht diagonal** – dann bitte Rückfrage 3 beantworten, die Schalen müssten geteilt werden. |
 | Material | PLA (einfach) oder PETG (zäher, wärmefester – besser, wenn das Gerät im Sommer im Auto liegen könnte) | kein Bauteil wird im Betrieb heißer als etwa 60 °C [S] |
 | Schichthöhe | 0,2 mm (Tasten wahlweise 0,12–0,16 mm) | alle Höhen im Modell sind Vielfache von 0,2 mm oder unkritisch |
 | Wandlinien | 3 (bei 2,4 mm Wand ergibt das massive Wände) | Festigkeit, Halt der Gewindeeinsätze |

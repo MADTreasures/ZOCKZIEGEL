@@ -56,7 +56,7 @@ Ein ESP32-S3 könnte Spiele nur an ein *anderes* Gerät (Handy) schicken. Das er
 | Leistungsaufnahme | < 0,5 W | Leerlauf 0,6 W, 4 Kerne Volllast etwa 2,3 W [M][^geerling][^pidramble] | Leerlauf 2,7 W, Volllast 6,4 W [M][^pidramble] |
 | Wärme | unkritisch | 63 °C unter Dauerlast bei 26 °C, offen, ohne Drosselung [M][^cnx]; Drosselung ab 80 °C [F][^thermal] | braucht Kühlkörper im Gehäuse |
 | Größe | 18 × 24 mm | 65 × 30 mm [F] | 85 × 56 mm |
-| Preis Board (DE) | etwa 6–12 € | 18,90 € ohne / 20,90 € mit Stiftleiste (Berrybase) [F][^bb] | 39,90 € (1 GB) / 71,90 € (2 GB) (Berrybase) [F] |
+| Preis Board (DE) | etwa 6–12 € [S] | 18,90 € ohne / 20,90 € mit Stiftleiste (Berrybase) [F][^bb] | 39,90 € (1 GB) / 71,90 € (2 GB) (Berrybase) [F] |
 | Display über Stiftleiste (DPI) | Mikrocontroller-Displays | ja [F][^dpi] | ja |
 | Urteil | **ungeeignet** für die Kernanforderung | **günstigste realistische Wahl** | **Alternative mit Reserve** |
 
