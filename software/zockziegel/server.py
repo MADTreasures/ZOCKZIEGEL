@@ -63,6 +63,12 @@ DEFAULT_CONFIG = {
         "A": "KEY_SPACE", "B": "KEY_Z", "X": "KEY_X", "Y": "KEY_C",
         "START": "KEY_ENTER", "SELECT": "KEY_ESC", "MENU": "KEY_F13",
     },
+    # Eingebaute Gamepad-Tasten (z. B. eines Handhelds) -> logische Tasten. Der Server
+    # sendet dafuer die Tastaturcodes aus "buttons" ueber eine virtuelle Tastatur.
+    # Beispiel: {"BTN_DPAD_UP": "UP", "BTN_EAST": "A", "BTN_MODE": "MENU"} – die Namen
+    # des eigenen Geraets zeigt das Programm "evtest". Leer = aus (Pico-Tastatur).
+    "gamepad_map": {},
+    "gamepad_hat": False,         # Steuerkreuz als ABS_HAT0X/ABS_HAT0Y auswerten
     "poweroff_cmd": ["sudo", "-n", "/usr/sbin/poweroff"],
     "reboot_cmd": ["sudo", "-n", "/usr/sbin/reboot"],
     "fake_system": False,         # True: keine echten System-Befehle (PC-Test)
@@ -273,6 +279,9 @@ class ButtonLogic:
 
     feed(code_name, value, now) -> Liste von Aktionen:
       ("menu",), ("volume", +1/-1), ("emit", code_name, value)
+    feed_logical(button, value, now): dasselbe fuer eine Gamepad-Taste, die einer
+      logischen Taste ("A", "UP", "MENU" ...) zugeordnet ist; liefert ("emit!", ...)
+      = immer als Tastaturtaste senden.
     value: 1 = gedrueckt, 0 = losgelassen, 2 = Tastenwiederholung
     """
 
@@ -315,6 +324,22 @@ class ButtonLogic:
                 actions.append(("volume", 1 if code in self.vol_up else -1))
             return actions
         actions.append(("emit", self.remap.get(code, code), value))
+        return actions
+
+    def feed_logical(self, button: str, value: int, now: float) -> list[tuple]:
+        code = self.buttons.get(str(button).upper())
+        if code is None:
+            return []
+        return [("emit!", a[1], a[2]) if a[0] == "emit" else a for a in self.feed(code, value, now)]
+
+    def feed_hat(self, axis: str, value: int, now: float) -> list[tuple]:
+        """Steuerkreuz als Achse: axis "X" oder "Y", value -1/0/+1."""
+        neg, pos = ("LEFT", "RIGHT") if axis == "X" else ("UP", "DOWN")
+        actions: list[tuple] = []
+        for button, active in ((neg, value < 0), (pos, value > 0)):
+            code = self.buttons.get(button)
+            if code and active != (code in self.down):
+                actions += self.feed_logical(button, 1 if active else 0, now)
         return actions
 
     def poll(self, now: float) -> list[tuple]:
@@ -368,6 +393,20 @@ class InputWatcher(threading.Thread):
             name = ecodes.KEY.get(code) or ecodes.BTN.get(code) or f"KEY_{code}"
             return name[0] if isinstance(name, (list, tuple)) else name
 
+        pad_map = {}
+        for name, button in dict(self.cfg.get("gamepad_map") or {}).items():
+            num = getattr(ecodes, str(name), None)
+            if isinstance(num, int):
+                pad_map[num] = str(button).upper()
+            else:
+                log("gamepad_map: unbekannter Tastenname", name)
+        use_hat = bool(self.cfg.get("gamepad_hat"))
+        if pad_map or use_hat:
+            try:
+                uinput = evdev.UInput(name=self.VIRTUAL_NAME)
+            except (OSError, evdev.UInputError) as exc:
+                log("uinput nicht verfuegbar – Gamepad-Tasten koennen nicht als Tastatur gesendet werden:", exc)
+
         def rescan() -> None:
             for path in evdev.list_devices():
                 if path in devices:
@@ -408,7 +447,7 @@ class InputWatcher(threading.Thread):
                 elif action[0] == "volume":
                     vol = self.system.change_volume(action[1] * self.cfg["volume_step"])
                     self.hub.publish("volume", {"volume": vol})
-                elif action[0] == "emit" and grabbed and uinput is not None:
+                elif uinput is not None and (action[0] == "emit!" or (action[0] == "emit" and grabbed)):
                     code = getattr(ecodes, action[1], None)
                     if code is not None:
                         uinput.write(ecodes.EV_KEY, code, action[2])
@@ -430,8 +469,12 @@ class InputWatcher(threading.Thread):
                 dev = devices.get(key.data)
                 try:
                     for event in dev.read():
-                        if event.type == ecodes.EV_KEY:
+                        if event.type == ecodes.EV_KEY and event.code in pad_map:
+                            handle(self.logic.feed_logical(pad_map[event.code], event.value, time.monotonic()))
+                        elif event.type == ecodes.EV_KEY:
                             handle(self.logic.feed(key_name(event.code), event.value, time.monotonic()))
+                        elif use_hat and event.type == ecodes.EV_ABS and event.code in (ecodes.ABS_HAT0X, ecodes.ABS_HAT0Y):
+                            handle(self.logic.feed_hat("X" if event.code == ecodes.ABS_HAT0X else "Y", event.value, time.monotonic()))
                 except OSError:
                     selector.unregister(dev)
                     devices.pop(key.data, None)

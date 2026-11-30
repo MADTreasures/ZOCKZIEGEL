@@ -50,11 +50,36 @@ assert logic.feed("KEY_SPACE", 1, 20.0) == [("emit", "KEY_X", 1)]
 assert logic.feed("KEY_UP", 1, 20.0) == [("emit", "KEY_W", 1)]
 assert logic.feed("KEY_LEFT", 1, 20.0) == [("emit", "KEY_LEFT", 1)]
 assert logic.set_remap(None) == {}
+for key in ("KEY_SPACE", "KEY_UP", "KEY_LEFT"):       # oben gedrueckte Tasten wieder loslassen
+    logic.feed(key, 0, 21.0)
 
 # 6) Lautstaerketasten
 assert logic.feed("KEY_VOLUMEUP", 1, 30.0) == [("volume", 1)]
 assert logic.feed("KEY_VOLUMEDOWN", 2, 30.1) == [("volume", -1)]
 assert logic.feed("KEY_VOLUMEDOWN", 0, 30.2) == []
+
+# 6b) Gamepad-Tasten eines Handhelds: logische Taste -> Tastaturcode, immer senden
+assert logic.feed_logical("A", 1, 40.0) == [("emit!", "KEY_SPACE", 1)]
+assert logic.feed_logical("a", 0, 40.1) == [("emit!", "KEY_SPACE", 0)]
+assert logic.feed_logical("MENU", 1, 41.0) == [("menu",)]
+assert logic.feed_logical("MENU", 0, 41.1) == []
+assert logic.feed_logical("GIBTSNICHT", 1, 41.2) == []
+logic.set_remap({"A": "KEY_X"})                       # Umbelegung pro Spiel gilt auch hier
+assert logic.feed_logical("A", 1, 42.0) == [("emit!", "KEY_X", 1)]
+logic.feed_logical("A", 0, 42.1)
+logic.set_remap(None)
+logic.feed_logical("START", 1, 43.0)                  # START+SELECT ueber Gamepad -> Menue
+logic.feed_logical("SELECT", 1, 43.0)
+assert logic.poll(44.2) == [("menu",)]
+logic.feed_logical("START", 0, 44.3)
+logic.feed_logical("SELECT", 0, 44.3)
+# Steuerkreuz als Achse
+assert logic.feed_hat("X", -1, 50.0) == [("emit!", "KEY_LEFT", 1)]
+assert logic.feed_hat("X", 1, 50.1) == [("emit!", "KEY_LEFT", 0), ("emit!", "KEY_RIGHT", 1)]
+assert logic.feed_hat("X", 0, 50.2) == [("emit!", "KEY_RIGHT", 0)]
+assert logic.feed_hat("Y", -1, 50.3) == [("emit!", "KEY_UP", 1)]
+assert logic.feed_hat("Y", 0, 50.4) == [("emit!", "KEY_UP", 0)]
+assert logic.feed_hat("Y", 0, 50.5) == []
 
 # 7) Pfadpruefung
 with tempfile.TemporaryDirectory() as root:

@@ -4,7 +4,7 @@ Selbst gebaute, tragbare Retro-Spielkonsole, die **HTML5-/JavaScript-Spiele dire
 
 ![ZOCKZIEGEL](docs/img/montage_vorn.png)
 
-> **Version 0.2 – vorläufiger Entwurf, Stand 30.11.2026.**
+> **Version 0.3 – vorläufiger Entwurf, Stand 30.11.2026.**
 > Bauplan, Software und Gehäuse sind aus Herstellerunterlagen entwickelt. **Nichts davon wurde bisher auf echter Hardware gebaut, gemessen oder gedruckt.** Am PC getestet sind Menü, Server und Beispielspiele; rechnerisch geprüft sind die STL-Dateien und die virtuelle Montage. Was genau geprüft ist, steht in [docs/07_pruefstatus.md](docs/07_pruefstatus.md).
 
 ## Auf einen Blick
@@ -19,7 +19,7 @@ Selbst gebaute, tragbare Retro-Spielkonsole, die **HTML5-/JavaScript-Spiele dire
 | Speicher | eine microSD-Karte für System und Spiele |
 | Software | Raspberry Pi OS Lite, Chromium im Vollbild, eigenes Spielemenü, startet automatisch, läuft offline |
 | Gehäuse | 83 × 157 × 33 mm, Ziegelmauer-Optik mit Fugen, 10 Druckteile, ohne Stützstrukturen druckbar |
-| Kosten | rund 125 € in der Sparvariante, sonst 150–165 €, jeweils plus Versand |
+| Kosten | Raspberry-Pi-Aufbau: rund 125 € (Sparvariante) bis 165 € plus Versand · 30.–-Variante: siehe Kapitel 8 |
 
 ## Machbarkeit in drei Sätzen
 
@@ -30,7 +30,7 @@ Selbst gebaute, tragbare Retro-Spielkonsole, die **HTML5-/JavaScript-Spiele dire
 | Frage | Deine Antwort | Folge |
 |---|---|---|
 | Spiele | HTML5 | Plan bleibt; Java ist kein Thema |
-| Budget | zu teuer | Sparliste in [Kapitel 2.6](docs/02_einkaufsliste.md#26-sparliste--was-noch-geht): rund 125 € statt 162 € |
+| Budget | **höchstens 30.–**, mit billigem Board aus China | Mit dem Raspberry-Pi-Aufbau unerreichbar (Sparvariante rund 125 €). Neuer Weg in [Kapitel 8](docs/08_variante_30.md): ein fertiges China-Handheld (R36S, ca. 21–30 US-$) als „Board“ – **Konzept, ob HTML5 darauf läuft, ist ungeprüft** |
 | 3D-Druck | machst du selbst | **noch offen: Bauraum** – die Schalen brauchen mindestens 160 × 90 mm Bett |
 
 Noch nicht beantwortet: In welchem Land bestellst du, und sind 33 mm Dicke in Ordnung?
@@ -46,6 +46,7 @@ Noch nicht beantwortet: In welchem Land bestellst du, und sind 33 mm Dicke in Or
 | [5 · Gehäuse und Druck](docs/05_gehaeuse_druck.md) | Druckteile, Einstellungen, Teststücke, Prüfergebnisse, CAD-Export |
 | [6 · Bau- und Testplan](docs/06_bau_testplan.md) | zehn Schritte mit erwartetem Ergebnis und Fehlersuche, Montagefolge |
 | [7 · Prüfstatus](docs/07_pruefstatus.md) | was geprüft ist, Annahmen, offene Punkte, Dateiübersicht |
+| [8 · Variante für 30.–](docs/08_variante_30.md) | Konzept mit einem China-Handheld als Board, Vorgehen in sechs Schritten |
 
 ## Dateien
 
@@ -55,7 +56,7 @@ Noch nicht beantwortet: In welchem Land bestellst du, und sind 33 mm Dicke in Or
 | CAD-Quelle (OpenSCAD, parametrisch) | [`cad/zockziegel.scad`](cad/zockziegel.scad) |
 | Software für den Pi | [`software/`](software) |
 | Tastenfirmware für den Pico | [`software/pico/`](software/pico) |
-| Alles in einer Datei | [`zockziegel_v0.2.zip`](zockziegel_v0.2.zip) |
+| Alles in einer Datei | [`zockziegel_v0.3.zip`](zockziegel_v0.3.zip) |
 
 ## Empfohlene Reihenfolge
 

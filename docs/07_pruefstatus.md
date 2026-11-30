@@ -1,6 +1,6 @@
 # 7 · Prüfstatus, Annahmen und offene Punkte
 
-Stand: 30.11.2026, Version 0.2 (**vorläufig**). Neu in 0.2: Gehäuse im Ziegelmauer-Look, Sparliste, deine Antworten auf die Rückfragen.
+Stand: 30.11.2026, Version 0.3 (**vorläufig**). Neu in 0.2: Gehäuse im Ziegelmauer-Look, Sparliste, deine Antworten auf die Rückfragen. Neu in 0.3: Konzept für höchstens 30.– (Kapitel 8), Gamepad-Tasten im Server.
 
 ## 7.1 Was wirklich geprüft wurde – und wie
 
@@ -42,7 +42,7 @@ Stand: 30.11.2026, Version 0.2 (**vorläufig**). Neu in 0.2: Gehäuse im Ziegelm
 | Nr. | Punkt |
 |---|---|
 | O1 | Noch offen aus den Rückfragen: Bauraum deines Druckers (mindestens 160 × 90 mm?), Land/Händler, ob 33 mm Dicke in Ordnung sind |
-| O1b | Preis: Sparliste in Kapitel 2.6 durchgehen; die Suche nach günstigeren Händlern ist nicht abgeschlossen |
+| O1b | Preis: Deine Obergrenze von 30.– ist mit dem Raspberry-Pi-Aufbau nicht erreichbar. Kapitel 8 beschreibt den einzigen gefundenen Weg (China-Handheld als Board); dessen HTML5-Tauglichkeit ist ungeprüft |
 | O2 | Lieferbarkeit: Pi Zero 2 W(H), PowerBoost 1000C und passende Akkus waren am Stichtag bei mehreren Händlern vergriffen |
 | O3 | Schiebeschalter mit 4-mm-Hebel: Bezeichnung „G4“ beim Händler gegen dessen Maßbild prüfen |
 | O4 | Aktuelle stabile CircuitPython-Version für den Pico notieren |
@@ -110,6 +110,6 @@ Stand: 30.11.2026, Version 0.2 (**vorläufig**). Neu in 0.2: Gehäuse im Ziegelm
 | `software/pico/` | Tastenfirmware (CircuitPython) + Bibliothek `adafruit_hid` (MIT-Lizenz) |
 | `software/system/` | `config.txt`-Block, Audio-Overlay, Kiosk-Start, Dienste |
 | `software/tests/` | automatische Tests |
-| `zockziegel_v0.2.zip` | alles zusammen |
+| `zockziegel_v0.3.zip` | alles zusammen |
 
 Fremde Bestandteile: three.js r162 (MIT-Lizenz, `software/games/ziegelflug/THREE-LICENSE.txt`), Adafruit CircuitPython HID 6.1.10 (MIT-Lizenz, `software/pico/lib/adafruit_hid/LICENSE.txt`).
