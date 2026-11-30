@@ -1,0 +1,15 @@
+[Unit]
+Description=ZOCKZIEGEL Spiele-Server (lokaler Webserver fuer Menue und Spiele)
+After=zockziegel-import.service sound.target
+Wants=zockziegel-import.service
+
+[Service]
+Type=simple
+User=__USER__
+SupplementaryGroups=input audio
+ExecStart=/usr/bin/python3 /opt/zockziegel/zockziegel/server.py --config /etc/zockziegel/config.json
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

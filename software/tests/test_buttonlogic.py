@@ -18,9 +18,9 @@ assert logic.feed("KEY_SPACE", 1, 0.0) == [("emit", "KEY_SPACE", 1)]
 assert logic.feed("KEY_SPACE", 0, 0.1) == [("emit", "KEY_SPACE", 0)]
 
 # 2) MENU-Taste loest genau ein Ereignis beim Druecken aus und wird nicht weitergereicht
-assert logic.feed("KEY_PROG1", 1, 1.0) == [("menu",)]
-assert logic.feed("KEY_PROG1", 2, 1.2) == []
-assert logic.feed("KEY_PROG1", 0, 1.3) == []
+assert logic.feed("KEY_F13", 1, 1.0) == [("menu",)]
+assert logic.feed("KEY_F13", 2, 1.2) == []
+assert logic.feed("KEY_F13", 0, 1.3) == []
 
 # 3) START+SELECT: erst nach der Haltezeit, nur einmal je Halten
 logic.feed("KEY_ENTER", 1, 2.0)

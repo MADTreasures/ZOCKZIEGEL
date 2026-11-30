@@ -1,0 +1,11 @@
+[Unit]
+Description=ZOCKZIEGEL: neue Spiele von der Boot-Partition uebernehmen
+After=local-fs.target
+ConditionPathIsDirectory=/boot/firmware/zockziegel-spiele
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/zockziegel/zockziegel/import_games.py --src /boot/firmware/zockziegel-spiele --dst /opt/zockziegel/games --owner __USER__
+
+[Install]
+WantedBy=multi-user.target

@@ -179,7 +179,7 @@
   function powerItems() {
     return [
       { label: 'Neu starten', ok: () => confirmOverlay('Neu starten?', 'Nicht gespeicherte Spielstände gehen verloren.', () => power('reboot')) },
-      { label: 'Ausschalten', ok: () => confirmOverlay('Ausschalten?', 'Danach den Schiebeschalter erst umlegen, wenn die grüne LED aus ist.', () => power('poweroff')) },
+      { label: 'Ausschalten', ok: () => confirmOverlay('Ausschalten?', 'Danach den Schiebeschalter erst umlegen, wenn der Bildschirm dunkel ist.', () => power('poweroff')) },
     ];
   }
 
@@ -239,7 +239,7 @@
     if (state.running) el.frame.src = 'about:blank';
     showNotice(action === 'reboot' ? 'Neustart …' : 'Wird ausgeschaltet …',
       action === 'reboot' ? 'Bitte warten.'
-        : 'Bitte warten, bis die grüne LED am Raspberry Pi\ndauerhaft aus ist (etwa 15 Sekunden).\nErst dann den Schiebeschalter auf AUS stellen.');
+        : 'Bitte warten, bis der Bildschirm dunkel wird\n(etwa 15 Sekunden).\nErst dann den Schiebeschalter auf AUS stellen.');
     try { await api('/api/power', { action }); } catch (err) {
       state.halted = false;
       showNotice('Fehler', 'Ausschalten nicht möglich:\n' + err.message + '\n\nB = zurück');

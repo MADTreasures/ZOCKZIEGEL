@@ -1,0 +1,32 @@
+// ZOCKZIEGEL: PWM-Ton nur auf GPIO19 (Stiftleiste Pin 35).
+//
+// Abgeleitet vom offiziellen Overlay "audremap" des Raspberry-Pi-Kernels
+// (arch/arm/boot/dts/overlays/audremap-overlay.dts), das GPIO18 UND GPIO19
+// belegt. GPIO18 ist beim Waveshare-Display aber die Hintergrundbeleuchtung,
+// deshalb wird hier nur GPIO19 (ALT5 = PWM-Kanal 1) umgeschaltet.
+//
+// Uebersetzen:  dtc -@ -I dts -O dtb -o zockziegel-audio.dtbo zockziegel-audio.dts
+// Einbinden:    dtoverlay=zockziegel-audio   (in /boot/firmware/config.txt)
+//
+// UNGETESTET AUF ECHTER HARDWARE.
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	fragment@0 {
+		target = <&audio_pins>;
+		__overlay__ {
+			brcm,pins = <19>;
+			brcm,function = <2>; /* alt5 */
+		};
+	};
+
+	fragment@1 {
+		target = <&chosen>;
+		__overlay__ {
+			bootargs = "snd_bcm2835.enable_headphones=1";
+		};
+	};
+};

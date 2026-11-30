@@ -41,7 +41,11 @@ const server = spawn('python3', [path.join(here, '..', 'zockziegel', 'server.py'
 await sleep(1200);
 
 const browser = await chromium.launch({
-  args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
+  // dieselben fuer das Verhalten wichtigen Schalter wie in system/kiosk-session.sh
+  args: ['--autoplay-policy=no-user-gesture-required', '--disable-site-isolation-trials',
+    '--disable-features=OverscrollHistoryNavigation,Translate',
+    '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist',
+    ...(process.env.ZZ_CHROMIUM_ARGS || '').split(' ').filter(Boolean)],
 });
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });

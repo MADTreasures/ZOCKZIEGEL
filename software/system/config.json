@@ -1,0 +1,13 @@
+{
+  "bind": "127.0.0.1",
+  "port": 8080,
+  "www_dir": "/opt/zockziegel/www",
+  "games_dir": "/opt/zockziegel/games",
+  "origin_per_game": true,
+  "alsa_card": "Headphones",
+  "alsa_control": "PCM",
+  "volume_step": 6,
+  "menu_keys": ["KEY_F13"],
+  "menu_combo": ["KEY_ENTER", "KEY_ESC"],
+  "menu_combo_hold_s": 1.0
+}

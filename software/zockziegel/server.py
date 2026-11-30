@@ -52,7 +52,7 @@ DEFAULT_CONFIG = {
     "volume_min": 0,
     "volume_max": 100,
     # Tasten: Namen aus linux/input-event-codes.h
-    "menu_keys": ["KEY_PROG1"],
+    "menu_keys": ["KEY_F13"],                 # MENU-Taste (der Pico sendet F13)
     "menu_combo": ["KEY_ENTER", "KEY_ESC"],   # START + SELECT gemeinsam halten
     "menu_combo_hold_s": 1.0,
     "volume_up_keys": ["KEY_VOLUMEUP"],
@@ -61,7 +61,7 @@ DEFAULT_CONFIG = {
     "buttons": {
         "UP": "KEY_UP", "DOWN": "KEY_DOWN", "LEFT": "KEY_LEFT", "RIGHT": "KEY_RIGHT",
         "A": "KEY_SPACE", "B": "KEY_Z", "X": "KEY_X", "Y": "KEY_C",
-        "START": "KEY_ENTER", "SELECT": "KEY_ESC", "MENU": "KEY_PROG1",
+        "START": "KEY_ENTER", "SELECT": "KEY_ESC", "MENU": "KEY_F13",
     },
     "poweroff_cmd": ["sudo", "-n", "/usr/sbin/poweroff"],
     "reboot_cmd": ["sudo", "-n", "/usr/sbin/reboot"],
@@ -146,7 +146,7 @@ class System:
         self._lock = threading.Lock()
 
     def _amixer(self, *args) -> str:
-        cmd = ["amixer"]
+        cmd = ["amixer", "-M"]            # -M: gehoerrichtige Skala statt roher dB-Werte
         if self.cfg["alsa_card"] is not None:
             cmd += ["-c", str(self.cfg["alsa_card"])]
         cmd += list(args)
