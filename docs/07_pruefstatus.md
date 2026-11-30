@@ -1,6 +1,6 @@
 # 7 · Prüfstatus, Annahmen und offene Punkte
 
-Stand: 30.11.2026, Version 0.1 (**vorläufig**).
+Stand: 30.11.2026, Version 0.2 (**vorläufig**). Neu in 0.2: Gehäuse im Ziegelmauer-Look, Sparliste, deine Antworten auf die Rückfragen.
 
 ## 7.1 Was wirklich geprüft wurde – und wie
 
@@ -15,8 +15,9 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 | Menü, Rückkehr zum Menü, Pausenmenü, Lautstärke, Spielstände je Spiel, Sperre der System-API für Spiele, Ton ohne Klick, 4 Beispielprogramme | automatischer Ablauf im Headless-Chromium 158 auf einem x86-PC, 44 Prüfpunkte, bei 480×320, 640×480 und 480×640, mit denselben Browser-Schaltern wie im Kiosk-Start | alle bestanden | Chromium 156 auf ARM, Wayland, echte Tasten, echter Lautsprecher |
 | 3D-Beispiele | rendern mit WebGL 1 im Software-Renderer des Testrechners; Dreiecks- und Aufrufzahlen wie geplant (4 992 / 26 und 4 464 / 11) | bestanden | **Bildrate auf dem Zero 2 W – nicht gemessen** |
 | Installationsskript, Kiosk-Start | Syntaxprüfung (`bash -n`) | fehlerfrei | **Ausführung auf Raspberry Pi OS** |
-| STL-Dateien | rechnerische Geometrieprüfung (`check_stl.py`), 13 Dateien | alle bestanden | Wandstärken-/Überhanganalyse durch einen Slicer |
+| STL-Dateien | rechnerische Geometrieprüfung (`check_stl.py`), 15 Dateien (10 Druckteile, 3 Teststücke, 2 Varianten ohne Gewindeeinsätze) | alle bestanden | Wandstärken-/Überhanganalyse durch einen Slicer |
 | Zusammenbau | virtuelle Montage, 19 Körper, 171 Paare | keine Kollision | Kabel, Schrauben, Fertigungstoleranzen |
+| Mauerfugen | Teil der Geometrieprüfung; Lage so gewählt, dass keine Stützen nötig sind | bestanden | ob 1,6 mm breite Fugen in der ersten Schicht auf deinem Drucker sauber offen bleiben; Ausmalen mit Farbe |
 | Druck | – | **kein Probedruck** | alles |
 | Elektrischer Aufbau | – | **nicht aufgebaut** | alles |
 
@@ -24,9 +25,9 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 
 | Nr. | Annahme | Wirkung, falls falsch |
 |---|---|---|
-| A1 | „HTML/Java“ = HTML5 + JavaScript + WebGL | Softwarekonzept ändert sich (Kapitel 1.2) |
+| A1 | – entfällt: HTML5 + JavaScript + WebGL ist von dir bestätigt – | |
 | A2 | 33 mm Dicke und 640×480-Querformat sind dir lieber als ein flacheres Gerät mit Hochformat-Display | anderes Display, neues Gehäuse |
-| A3 | Drucker: FDM, Düse 0,4 mm, Bett mindestens 160 × 90 mm, PLA oder PETG | bei kleinerem Bett müssen die Schalen geteilt werden (Neukonstruktion der Trennstelle) |
+| A3 | Du druckst selbst (bestätigt). Weiter angenommen: FDM, Düse 0,4 mm, **Bett mindestens 160 × 90 mm**, PLA oder PETG | bei kleinerem Bett müssen die Schalen geteilt werden (Neukonstruktion der Trennstelle) |
 | A4 | Markt Deutschland, Preise in Euro | Bezugsquellen und Summe |
 | A5 | Sockel der Pi-Stiftleiste 2,54 mm, Pi-Platine 1,5 mm dick | Lage des microSD-Schlitzes und der Pi-Stützen (± 0,5 mm) – Parameter `pi_hdr_base`, `pi_t` |
 | A6 | 32-Bit-System spart auf 512 MB spürbar Speicher | sonst 64 Bit nehmen |
@@ -40,7 +41,8 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 
 | Nr. | Punkt |
 |---|---|
-| O1 | Rückfragen 1–3 beantworten (siehe README) |
+| O1 | Noch offen aus den Rückfragen: Bauraum deines Druckers (mindestens 160 × 90 mm?), Land/Händler, ob 33 mm Dicke in Ordnung sind |
+| O1b | Preis: Sparliste in Kapitel 2.6 durchgehen; die Suche nach günstigeren Händlern ist nicht abgeschlossen |
 | O2 | Lieferbarkeit: Pi Zero 2 W(H), PowerBoost 1000C und passende Akkus waren am Stichtag bei mehreren Händlern vergriffen |
 | O3 | Schiebeschalter mit 4-mm-Hebel: Bezeichnung „G4“ beim Händler gegen dessen Maßbild prüfen |
 | O4 | Aktuelle stabile CircuitPython-Version für den Pico notieren |
@@ -99,6 +101,7 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 | `cad/zockziegel.scad` | parametrische CAD-Quelle |
 | `cad/stl/*.stl` | 10 Druckteile + 3 Teststücke (Tabelle in Kapitel 5.3) |
 | `cad/check/` | Teile in Einbaulage, Bauteil-Körper, `pruefbericht.json` |
+| `cad/render/` | Körper für die grau dargestellten Fugen (nur für Bilder) |
 | `cad/export_stl.sh`, `cad/check_stl.py` | Export und Prüfung |
 | `software/install.sh` | Installation auf dem Pi |
 | `software/zockziegel/` | Server und Spiele-Import |
@@ -107,6 +110,6 @@ Stand: 30.11.2026, Version 0.1 (**vorläufig**).
 | `software/pico/` | Tastenfirmware (CircuitPython) + Bibliothek `adafruit_hid` (MIT-Lizenz) |
 | `software/system/` | `config.txt`-Block, Audio-Overlay, Kiosk-Start, Dienste |
 | `software/tests/` | automatische Tests |
-| `zockziegel_v0.1.zip` | alles zusammen |
+| `zockziegel_v0.2.zip` | alles zusammen |
 
 Fremde Bestandteile: three.js r162 (MIT-Lizenz, `software/games/ziegelflug/THREE-LICENSE.txt`), Adafruit CircuitPython HID 6.1.10 (MIT-Lizenz, `software/pico/lib/adafruit_hid/LICENSE.txt`).

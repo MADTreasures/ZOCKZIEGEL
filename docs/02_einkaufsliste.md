@@ -33,7 +33,7 @@ Preise in **Euro inkl. MwSt., Markt Deutschland, abgerufen am 30.11.2026**, ohne
 | M3 | Schrauben **M2 × 14 Senkkopf** | ISO 7046 / DIN 965 | 4 | unterer Träger → Distanzhülse → Tastenplatine → Dom | in M2 | |
 | M4 | Schrauben M2 × 6, Linsenkopf | ISO 7045 | 11 | 2 unterer Träger an Seitendomen · 2 oberer Träger an Frontschale · 2 Pico · 2 Ladeplatine · 2 Verstärker · 1 Kippgelenk im Steuerkreuz | in M2 | |
 | M5 | Schrauben **M2,5 × 5**, Linsenkopf | ISO 7045 | 2 | oberer Träger an die zwei Muttern auf der Displayrückseite | in M2 | Nicht länger als 5 mm (Sackgewinde, 4 mm tief). |
-| M6 | Filament | PLA oder PETG, 1,75 mm | ca. 150 g | alle Druckteile inkl. Teststücke (Teilevolumen zusammen 110 cm³) | ca. 3,50 € [S] | – |
+| M6 | Filament | PLA oder PETG, 1,75 mm; **mattes Ziegelrot/Terrakotta** für die Schalen (ca. 100 g), Hellgrau oder Sandfarbe für die Tasten (ca. 10 g), Rest beliebig | ca. 150 g | alle Druckteile inkl. Teststücke (Teilevolumen zusammen 110 cm³) | ca. 3,50 € [S] (anteilig) | – |
 | M7 | Schaumklebeband doppelseitig, 1 mm; Kaptonband; Schrumpfschlauch | – | – | Akku fixieren, Lautsprecher-Druckstück, Isolation | ca. 4 € [S] | – |
 
 Kühlung: zunächst **keine**. Falls Testschritt 7 mehr als 75 °C zeigt: selbstklebender Kühlkörper 14 × 14 × 6 mm auf den Prozessor (zwischen Pi und Display sind rund 9 mm Platz) – ca. 1 € [S].
@@ -45,6 +45,7 @@ Kühlung: zunächst **keine**. Falls Testschritt 7 mehr als 75 °C zeigt: selbst
 | Elektronik E1–E14 (Display bei Welectron, SanDisk-Karte) | 136,99 € |
 | Mechanik M1–M7 | 25,49 € |
 | **Summe Variante A** | **162,48 €** – mit günstigeren Angeboten (Display 35,69 €, offizielle Karte 9,90 €) 147,27 € |
+| **Sparvariante** (Abschnitt 2.6) | **rund 125 €** |
 | Versand (3–4 Händler) | ca. 15–20 € [S] |
 
 In der Summe stecken Packungspreise, von denen du nur einen Teil verbrauchst (Einsätze, Lochraster, Schrauben, Litze: zusammen etwa 28 €).
@@ -64,6 +65,7 @@ Bestellstufen:
 | Micro-USB-OTG-Adapter + USB-Tastatur | Fehlersuche direkt am Pi | ca. 4 € [S] |
 | Kühlkörper 14 × 14 × 6 mm | siehe oben | ca. 1 € [S] |
 | zweite Speicherkarte | Sicherungskopie des fertigen Systems | ca. 10 € |
+| graue Acrylfarbe, kleines Fläschchen | Mauerfugen ausmalen (Kapitel 5.2) | ca. 3 € [S] |
 
 ### Werkzeug (nicht in der Summe)
 
@@ -80,3 +82,32 @@ Ja. Auf der einen Karte liegen Betriebssystem, Spielemenü, Spiele und Spielstä
 | Waveshare UPS HAT (C), PiSugar S/2/3 | nutzen Federkontakte auf GPIO 2/3; das sind hier die Synchronsignale des Displays [F] |
 | I2S-Verstärker MAX98357A, Audio-HATs | brauchen GPIO 18/19/21; 18 und 21 sind vom Display belegt [F] |
 | Tasten direkt an den Pi-GPIOs | nur zwei Pins frei |
+
+## 2.6 Sparliste – was noch geht
+
+Du hast gesagt, der Preis sei zu hoch. Der Kern lässt sich nicht wegsparen: Rechner, Display, Stromversorgung mit Akku und Speicherkarte kosten zusammen rund 100 €. Sparen lässt sich am Drumherum.
+
+**Ohne Abstriche an der Funktion:**
+
+| Maßnahme | Ersparnis | Bemerkung |
+|---|---|---|
+| Display bei Eckstein (35,69 €) statt Welectron (42,90 €) | 7,21 € [F] | etwa 3 Wochen Lieferzeit |
+| offizielle Raspberry-Pi-Karte 32 GB (9,90 €) statt SanDisk (17,90 €) | 8,00 € [F] | am Stichtag bei Welectron nicht lieferbar; jede Markenkarte mit 32 GB und A1 geht |
+| **keine Gewindeeinsätze**: `zockziegel_front_ohne_einsaetze.stl` drucken, M2-Schrauben direkt in den Kunststoff | 8,99 € [F] | Gewinde im Kunststoff verträgt nur wenige Male Auf- und Zuschrauben – Gehäuseschrauben mit Gefühl anziehen |
+| nur die 21 benötigten Schrauben kaufen statt eines Sortiments | ca. 4 € [S] | Stückliste in 2.2 |
+| Litze aus alten Kabeln (Netzwerk-, Flachband-, USB-Kabel) | ca. 6 € [S] | für die 5-V-Leitungen zwei Adern parallel |
+| Klebeband und Schrumpfschlauch aus dem Bestand | ca. 4 € [S] | |
+| **zusammen** | **ca. 38 €** | **162 € → rund 125 €** |
+
+**Möglich, aber mit Haken:**
+
+| Maßnahme | Ersparnis | Haken |
+|---|---|---|
+| Pi Zero 2 W ohne Stiftleiste (18,90 €) und Leiste selbst einlöten | ca. 1,50 € | 40 Lötstellen, die exakt gerade sitzen müssen – lohnt nicht |
+| Display direkt bei Waveshare (29,99 US-$) | einige Euro [S] | Versand, Einfuhrumsatzsteuer und Lieferzeit kommen dazu; Endpreis nicht geprüft |
+| billigere Lade-/Wandlerplatine statt PowerBoost 1000C | 10–20 € [S] | Adafruit-Platine mit bq25185 und 5-V-Wandler (8,90 €): laut Hersteller bleibt der Wandler hängen, wenn beim Einschalten schon mehr als 200 mA fließen – genau das tut ein Pi mit Display. No-Name-Platinen mit IP5306 (2–4 € [S]): Verhalten beim Ein- und Ausstecken des Ladekabels und Abschaltverhalten sind nicht verlässlich dokumentiert. **Nur nehmen, wenn du bereit bist, das auf dem Tisch auszuprobieren.** |
+| kleinerer Akku (2000 mAh) | ca. 2 € [S] | ein Fünftel weniger Laufzeit; Akkuwanne anpassen (`bat_l`, `bat_w`) |
+
+Eine gezielte Suche nach günstigeren Händlern für Display, Pi und Ladeplatine konnte ich in dieser Sitzung nicht abschließen; die Preise in den Zeilen mit [S] sind deshalb Schätzungen. Unter etwa 110 € wird es mit diesem Aufbau nicht gehen [S].
+
+**Grundsätzlich anderer Weg, falls das Budget deutlich niedriger liegen muss [O]:** ein gebrauchtes Android-Handy als Rechner, Display, Akku und Lautsprecher in einem Ziegelgehäuse, dazu nur der Pico mit den Tasten als USB-Tastatur. Das wäre viel billiger und in 3D deutlich schneller (WebGL 2), aber ein anderes Projekt: Gehäuse und Software müsste ich für das konkrete Handy neu auslegen.

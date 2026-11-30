@@ -12,8 +12,10 @@
 
 | | |
 |---|---|
-| ![Montage von vorn](img/montage_vorn.png) | ![Explosionsdarstellung](img/explosion.png) |
-| Zusammengebaut, von vorn | Explosionsdarstellung |
+| ![Montage von vorn](img/montage_vorn.png) | ![Montage von hinten](img/montage_hinten.png) |
+| Zusammengebaut, von vorn | Von hinten: Namensstein, offene Fugen als Lüftung |
+| ![Explosionsdarstellung](img/explosion.png) | |
+| Explosionsdarstellung | |
 | ![Innenleben](img/montage_hinten_offen.png) | ![Frontschale innen](img/front_innen.png) |
 | Rückschale abgenommen (Ansicht von hinten) | Frontschale von innen |
 
@@ -21,7 +23,7 @@ Längsschnitt (links = Unterkante des Geräts, oben = Front):
 
 ![Schnitt](img/schnitt_seite.png)
 
-Farben: beige = Schalen · rot = Tasten · gelb = Träger, Hülsen, Druckstück · schwarz = Display · grün = Pi und Pico · gold = Tastenplatine · blau = Ladeplatine und Verstärker · grau = Akku.
+Farben in den Bildern: ziegelrot = Schalen · grau = Fugen (ausgemalt dargestellt) und Tasten · gelb = Träger, Hülsen, Druckstück · schwarz = Display · grün = Pi und Pico · gold = Tastenplatine · blau = Ladeplatine und Verstärker · hellgrau = Akku.
 
 ## 5.2 Aufbau
 
@@ -39,13 +41,35 @@ Außenmaße **83 × 157 × 33 mm**. Die Trennfuge läuft ringsum 14 mm hinter de
 | Lautsprecher | Ring in der Frontschale, angedrückt vom Druckstück zwischen Magnet und unterem Träger | M7 |
 | Gehäuse | vier Schrauben von hinten in die Eckdome; umlaufende Zunge/Falz richtet die Schalen aus | M2 (4×), M1 (4×) |
 
-**Öffnungen:** Displayfenster (71,7 × 54,4 mm, außen angefast) · Tastenöffnungen · Schlitz mit Mulde für den Schiebeschalter (Front unten links) · Lautsprecherschlitze (Front unten rechts) · Micro-USB-Ladebuchse (linke Seite oben) · microSD-Schlitz mit Fingerkerbe (rechte Seite) · sechs Lüftungsschlitze hinter dem Pi · drei Lichtlöcher für die Lade-Leuchtdioden.
+### Ziegelmauer-Optik
 
-**Tastenmechanik:** Jede Kappe hat unten einen Kragen, der hinter der Frontwand liegt (kann nicht herausfallen) und auf dem Stößel des Tasters aufsitzt. Der Taster bestimmt Hub (0,25 mm) und Anschlag. Zwischen Kragen und Frontwand sind 0,3 mm Luft, damit kein Taster dauerhaft gedrückt ist. Das **Steuerkreuz** ist eine Scheibe auf vier Tastern; in seine Unterseite wird eine Schraube M2 × 6 gedreht, deren Kopf als Kippgelenk auf der Platine aufsitzt – mit der Einschraubtiefe stellst du das Spiel ein.
+Das Gehäuse sieht aus wie ein Stück Klinkermauer: kantige Form (Eckenradius 2,5 mm), Steine im Läuferverband mit vertieften Fugen auf Front, Rückseite und allen vier Seiten.
+
+| Element | Ausführung |
+|---|---|
+| Steine | Schichthöhe 11,5 mm, zwei Steine je Schicht (41,5 mm), jede zweite Schicht um einen halben Stein versetzt |
+| Fugen | 1,6 mm breit, 0,6 mm tief (Seiten: 1,4 mm breit, 0,5 mm tief); die Trennfuge der beiden Schalen läuft wie eine senkrechte Fuge durch die Seitenflächen |
+| Display | sitzt wie ein Fenster in der Mauer; darunter die „Fensterbank“ – ein durchgehender Stein mit dem Schriftzug ZOCKZIEGEL |
+| Rückseite | ein „Namensstein“ mit dem Schriftzug; sechs Fugenstücke hinter dem Pi sind offen und dienen als Lüftung |
+| Tasten | A/B/X/Y quadratisch (8,6 mm), START/SELECT rechteckig, MENU als kleines Quadrat; um jede Tastengruppe bleibt die Fläche glatt |
+| Lautsprecher | Schlitze im selben Verband |
+
+So wird es dem Foto ähnlich:
+
+- **Farbe:** Schalen in mattem Ziegelrot/Terrakotta drucken, Tasten in Hellgrau oder Sandfarbe. Träger, Hülsen und Druckstück sieht man nicht – Restfilament genügt.
+- **Graue Fugen:** dünnflüssige graue Acrylfarbe in die Fugen laufen lassen und die Oberfläche sofort mit einem Tuch abwischen; die Farbe bleibt nur in den Vertiefungen. Vorher am Tasten-Teststück üben, es hat dafür ein Stück Fuge. Alternative für Front und Rückseite: im Slicer bei 0,6 mm Höhe für eine Schicht auf graues Filament wechseln – dann ist der Fugengrund grau (an den Seitenflächen wirkt das nicht).
+- **Raue Oberfläche:** Front und Rückseite auf einer strukturierten Druckplatte drucken. Für die Seitenwände im Slicer „Fuzzy Skin“ (raue Außenhaut, nur Außenwände) einschalten.
+- **Fugen sauber halten:** Elefantenfuß-Kompensation im Slicer aktivieren, sonst laufen die 1,6-mm-Fugen der ersten Schicht zu.
+
+Die Fugen sind so gelegt, dass sie ohne Stützen druckbar sind: auf Front und Rückseite sind es 1,6 mm kurze Brücken in der vierten Schicht, an den Seitenwänden laufen sie in Druckrichtung senkrecht.
+
+**Öffnungen:** Displayfenster (71,7 × 54,4 mm, außen angefast) · Tastenöffnungen · Schlitz mit Mulde für den Schiebeschalter (Front unten links) · Lautsprecherschlitze (Front unten rechts) · Micro-USB-Ladebuchse (linke Seite oben) · microSD-Schlitz mit Fingerkerbe (rechte Seite) · sechs offene Fugenstücke hinter dem Pi als Lüftung · drei Lichtlöcher für die Lade-Leuchtdioden.
+
+**Tastenmechanik:** Die Aktionstasten sind quadratisch und können sich in ihren Öffnungen nicht verdrehen. Jede Kappe hat unten einen Kragen, der hinter der Frontwand liegt (kann nicht herausfallen) und auf dem Stößel des Tasters aufsitzt. Der Taster bestimmt Hub (0,25 mm) und Anschlag. Zwischen Kragen und Frontwand sind 0,3 mm Luft, damit kein Taster dauerhaft gedrückt ist. Das **Steuerkreuz** ist eine Scheibe auf vier Tastern; in seine Unterseite wird eine Schraube M2 × 6 gedreht, deren Kopf als Kippgelenk auf der Platine aufsitzt – mit der Einschraubtiefe stellst du das Spiel ein.
 
 **Isolation:** Der Akku liegt in einer geschlossenen Kunststoffwanne, getrennt von allen Lötstellen. Zwischen Tastenplatine und unterem Träger sind 5,9 mm Platz für Lötstellen und Litzen. Die Lötseiten von Pi und Pico zeigen zur Rückwand aus Kunststoff (Platinenabstand mindestens 3 mm).
 
-**Wärme:** Der Prozessor sitzt zwischen Pi und Display (rund 9 mm Luft), hinter dem Pi sind Lüftungsschlitze. Ob das reicht, zeigt Testschritt 10 [O].
+**Wärme:** Der Prozessor sitzt zwischen Pi und Display (rund 9 mm Luft), hinter dem Pi sind sechs Fugenstücke offen (zusammen 182 mm²). Ob das reicht, zeigt Testschritt 10 [O].
 
 ## 5.3 Druckteile
 
@@ -56,7 +80,7 @@ Alle STL-Dateien liegen in `cad/stl/`, **Einheit Millimeter**, bereits in Drucka
 | `zockziegel_front.stl` | 1 | 83,0 × 157,0 × 16,0 | Außenseite der Front | Bettoberfläche wird Sichtfläche; glatte oder strukturierte Platte nach Geschmack |
 | `zockziegel_back.stl` | 1 | 83,0 × 157,0 × 19,0 | Außenseite der Rückwand | microSD-Schlitz wird als 13-mm-Brücke gedruckt |
 | `zockziegel_dpad.stl` | 1 | 30,0 × 30,0 × 6,0 | Scheibe | langsam drucken; Schichthöhe 0,12–0,16 mm für schönere Oberseite |
-| `zockziegel_action_button.stl` | **4** | 11,6 × 11,6 × 5,3 | Kragen | alle Tasten zusammen in einem Druck |
+| `zockziegel_action_button.stl` | **4** | 11,2 × 11,2 × 5,3 | Kragen | quadratisch; alle Tasten zusammen in einem Druck |
 | `zockziegel_pill_button.stl` | **2** | 12,6 × 7,1 × 4,5 | Kragen | START und SELECT |
 | `zockziegel_menu_button.stl` | 1 | 8,1 × 8,1 × 3,8 | Kragen | |
 | `zockziegel_lower_tray.stl` | 1 | 77,4 × 80,1 × 11,0 | Platte | Akkuwanne zeigt nach oben |
@@ -66,6 +90,8 @@ Alle STL-Dateien liegen in `cad/stl/`, **Einheit Millimeter**, bereits in Drucka
 | `zockziegel_test_button.stl` | 1 | 34,0 × 30,0 × 8,5 | Frontseite | Teststück, siehe 5.5 |
 | `zockziegel_test_fit.stl` | 1 | 40,0 × 22,0 × 7,0 | – | Teststück |
 | `zockziegel_test_lip.stl` | 1 (2 Hälften) | 30,0 × 22,0 × 8,0 | – | Teststück |
+| `zockziegel_front_ohne_einsaetze.stl` | (statt `front`) | 83,0 × 157,0 × 16,0 | Außenseite der Front | **Sparvariante:** Kernlöcher 1,7 mm, M2-Schrauben direkt in den Kunststoff, keine Gewindeeinsätze |
+| `zockziegel_test_button_ohne_einsaetze.stl` | (statt `test_button`) | 34,0 × 30,0 × 8,5 | Frontseite | Teststück zur Sparvariante |
 
 Teilevolumen zusammen 110 cm³ → etwa 110–140 g Filament [S]. Druckzeit insgesamt grob 8–10 Stunden [S].
 
@@ -82,8 +108,9 @@ Teilevolumen zusammen 110 cm³ → etwa 110–140 g Filament [S]. Druckzeit insg
 | Füllung | 20 %, Gyroid oder Gitter | die meisten Bereiche sind ohnehin massiv |
 | Stützen | keine | alle Überhänge ≤ 45° oder kurze Brücken |
 | Haftung | bei den Schalen 5-mm-Rand (Brim) empfehlenswert | lange flache Teile heben an den Ecken gern ab |
+| Erste Schicht | Elefantenfuß-Kompensation an | die Fugen der Mauer-Optik liegen in den ersten drei Schichten |
 
-**Wandstärken:** Seitenwände 2,4 mm (6 Bahnen: außen 1,1 mm Falz + 0,2 mm Luft + 1,1 mm Zunge). Front- und Rückwand 2,0 mm (10 Schichten; im Schriftzug bleiben 1,4 mm). Dome für Gewindeeinsätze: Bohrung 3,2 mm, Wand mindestens 1,6 mm (Hersteller verlangt 1,3 mm [F][^ruthex]). Akkuwanne 1,2 mm, Trägerplatten 1,6 und 2,0 mm.
+**Wandstärken:** Seitenwände 2,4 mm (6 Bahnen: außen 1,1 mm Falz + 0,2 mm Luft + 1,1 mm Zunge). Front- und Rückwand 2,0 mm (10 Schichten; in Fugen und Schriftzug bleiben 1,4 mm). In den Seitenfugen bleiben 1,9 mm. Dome für Gewindeeinsätze: Bohrung 3,2 mm, Wand mindestens 1,6 mm (Hersteller verlangt 1,3 mm [F][^ruthex]). Akkuwanne 1,2 mm, Trägerplatten 1,6 und 2,0 mm.
 
 **Passungen:**
 
@@ -103,7 +130,7 @@ Druckt dein Drucker Bohrungen zu eng (häufig), verstelle zuerst die Loch-/XY-Ko
 | Teststück | Was du prüfst | Wenn es nicht passt |
 |---|---|---|
 | `test_fit` | Gewindeeinsatz in Bohrung 3,2 und 3,4 mm einschmelzen; M2-Schraube in Kernloch 1,7 und 1,9 mm drehen; Micro-USB-Stecker durch die 12 × 8-mm-Öffnung; microSD-Karte durch den Schlitz; Schalterhebel durch den Schlitz; MENU-Kappe durch die 6-mm-Bohrung | `insert_d`, `selftap_d`, `tol` anpassen |
-| `test_button` | Zwei Einsätze einschmelzen. Ein Reststück Lochraster (mind. 7 × 4 Löcher, zwei Löcher diagonal im Abstand 6 Spalten / 3 Reihen auf 2,2 mm aufbohren) mit einem Taster in der Mitte aufschrauben, Aktionstaste einlegen. **Soll:** Die Taste klickt, hat kaum Spiel und klemmt nicht; in Ruhe ist der Taster nicht gedrückt. | klemmt: `tol` größer · dauernd gedrückt: `btn_play` größer · klappert stark: `btn_play` kleiner · Taster anderer Höhe: `sw_h` |
+| `test_button` | Enthält auch ein Stück Mauerfuge zum Üben des Ausmalens. Zwei Einsätze einschmelzen. Ein Reststück Lochraster (mind. 7 × 4 Löcher, zwei Löcher diagonal im Abstand 6 Spalten / 3 Reihen auf 2,2 mm aufbohren) mit einem Taster in der Mitte aufschrauben, Aktionstaste einlegen. **Soll:** Die Taste klickt, hat kaum Spiel und klemmt nicht; in Ruhe ist der Taster nicht gedrückt. | klemmt: `tol` größer · dauernd gedrückt: `btn_play` größer · klappert stark: `btn_play` kleiner · Taster anderer Höhe: `sw_h` |
 | `test_lip` | Die beiden Hälften zusammenstecken: saugend, ohne Gewalt | `lip_gap` ändern |
 
 Maße, die du **an deinen Bauteilen nachmessen** solltest, bevor du die Schalen druckst [O]:
@@ -126,7 +153,7 @@ Am wichtigsten sind die Tiefenmaße rund um Display und Pi: Aus ihnen ergeben si
 
 Durchgeführt mit `cad/check_stl.py` (trimesh, manifold3d). Ergebnis in `cad/check/pruefbericht.json`.
 
-| Prüfpunkt | Ergebnis für alle 13 Dateien |
+| Prüfpunkt | Ergebnis für alle 15 Dateien |
 |---|---|
 | geschlossener Volumenkörper | ja |
 | offene Kanten | 0 |
@@ -159,6 +186,7 @@ Grenzen dieser Prüfung:
 | `cad/export_stl.sh` | exportiert alle STL-Dateien |
 | `cad/check_stl.py` | Geometrie- und Kollisionsprüfung |
 | `cad/tools/render_views.mjs` | erzeugt die Bilder in `docs/img/` (Hilfswerkzeug) |
+| `cad/render/` | dünne Körper für die grau dargestellten Fugen – nur für die Bilder, nicht drucken |
 
 **In OpenSCAD von Hand:** Datei öffnen, oben `part = "front";` (oder im Customizer wählen) und `mode = "print";` setzen, F6 (Rendern), dann *Datei → Exportieren → STL*. `part = "assembly"` zeigt die Montage, `part = "exploded"` die Explosionsdarstellung.
 

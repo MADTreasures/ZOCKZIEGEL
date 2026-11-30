@@ -21,7 +21,7 @@ Nichts in diesem Projekt wurde bisher auf echter Hardware gebaut oder gemessen. 
 
 ## 1.2 Was bedeutet „HTML/Java“?
 
-**Arbeitsannahme [A]: HTML5 + JavaScript + WebGL.** Darauf sind Hardware, Software und Tests ausgelegt.
+**Von dir bestätigt: HTML5 + JavaScript + WebGL.** Darauf sind Hardware, Software und Tests ausgelegt. Die Tabelle zeigt, was sich bei Java ändern würde.
 
 | Gemeint sein könnte | Was das für den ZOCKZIEGEL heißt |
 |---|---|
@@ -29,7 +29,7 @@ Nichts in diesem Projekt wurde bisher auf echter Hardware gebaut oder gemessen. 
 | **Echte Java-Programme** (Java SE, `.jar` für den PC) | Kein Browser, sondern eine Java-Laufzeit (OpenJDK). Das Spielemenü müsste native Programme starten können. Java-Spiele mit 3D (LWJGL) setzen meist OpenGL 3 oder neuer voraus; der Zero 2 W bietet OpenGL 2.1 [F]. 512 MB RAM sind für Java knapp. Realistisch erst mit einem Pi 4/5. |
 | **Java-ME-Handyspiele** (`.jar`/`.jad`, 2000er-Jahre) | Braucht einen Emulator (z. B. FreeJ2ME). Technisch leichter als Browser-3D, aber: eigener Programmstart aus dem Menü, Handytastatur (Ziffern, Softkeys) auf 11 Tasten abbilden, typische Auflösung 240×320 im Hochformat. Display und Tasten des Entwurfs würden reichen, die Software wäre eine andere. |
 
-Wenn du Java meinst, sag es mir bitte (Rückfrage 1) – dann ändert sich vor allem Kapitel 5 (Software), bei „echtem“ Java auch die Plattform.
+Sollte später doch Java dazukommen, ändert sich vor allem die Software (Kapitel 4), bei „echtem“ Java auch die Plattform.
 
 ## 1.3 Webseiten ausliefern ist nicht dasselbe wie Spiele ausführen
 

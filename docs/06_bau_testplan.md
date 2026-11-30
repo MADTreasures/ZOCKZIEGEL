@@ -104,7 +104,8 @@ Die drei Teststücke nach [Kapitel 5.5](05_gehaeuse_druck.md#55-teststücke--vor
 
 ### Montagefolge
 
-1. **Gewindeeinsätze** (12 Stück) in die Frontschale einschmelzen: vier Dome der Tastenplatine, zwei Seitendome, zwei obere Dome, vier Eckdome.
+0. Wer graue Fugen möchte: **Fugen ausmalen**, solange die Schalen leer sind (Kapitel 5.2), und trocknen lassen.
+1. **Gewindeeinsätze** (12 Stück) in die Frontschale einschmelzen (entfällt bei der Variante ohne Einsätze): vier Dome der Tastenplatine, zwei Seitendome, zwei obere Dome, vier Eckdome.
 2. Frontschale mit der Sichtseite nach unten auf ein weiches Tuch legen. **Tasten einlegen:** Steuerkreuz (vorher Schraube M2 × 6 etwa 2,5 mm tief in seine Unterseite drehen), vier Aktionstasten, START/SELECT, MENU.
 3. **Lautsprecher** in den Ring legen (Litzen nach oben, Richtung Tastenplatine), Druckstück mit Schaumklebeband auf den Magneten.
 4. **Tastenplatine** auflegen (Taster treffen die Tastenkragen). An ihr hängen bereits alle Litzen, je 12–15 cm lang: 11 Tasten + GND zum Pico, 2 zum Schiebeschalter, 3 für den Ton, 3 für das Akkusignal. Noch nicht verschrauben.
