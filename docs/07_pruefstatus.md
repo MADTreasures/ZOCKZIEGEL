@@ -1,0 +1,112 @@
+# 7 · Prüfstatus, Annahmen und offene Punkte
+
+Stand: 30.11.2026, Version 0.1 (**vorläufig**).
+
+## 7.1 Was wirklich geprüft wurde – und wie
+
+| Gegenstand | Art der Prüfung | Ergebnis | Nicht abgedeckt |
+|---|---|---|---|
+| Bauteildaten (Maße, Pins, Ströme) | aus Herstellerzeichnungen, 3D-Modellen (STEP), Platinendateien (Eagle), Datenblättern und Wikis gelesen; Displaymaße an Zeichnung **und** 3D-Modell abgeglichen | in den Kapiteln mit Quelle belegt | Messung an echten Teilen |
+| Display-Treiberzeilen | Hersteller-Overlay zurückübersetzt und mit dem Standard-Overlay des Pi-Kernels verglichen: gleicher Aufbau, gleiche Signalpolarität | Zeitwerte übernommen | Betrieb am Display |
+| Audio-Overlay | mit dem Gerätebaum-Compiler `dtc` 1.7.0 übersetzt | fehlerfrei | Laden auf dem Pi, Tonausgabe |
+| Spiele-Server, Tastenlogik, Pfadschutz | Python-Selbsttest `test_buttonlogic.py` | bestanden | echte Eingabegeräte (evdev/uinput) |
+| Spiele-Import (Ordner, ZIP, bösartiges ZIP) | `test_import.py` | bestanden | FAT-Dateisystem der echten Karte |
+| Pico-Firmware | Logik mit nachgebildeten CircuitPython-Modulen (`test_pico_firmware.py`) | bestanden | echter Pico, USB, Prellen |
+| Menü, Rückkehr zum Menü, Pausenmenü, Lautstärke, Spielstände je Spiel, Sperre der System-API für Spiele, Ton ohne Klick, 4 Beispielprogramme | automatischer Ablauf im Headless-Chromium 158 auf einem x86-PC, 44 Prüfpunkte, bei 480×320, 640×480 und 480×640, mit denselben Browser-Schaltern wie im Kiosk-Start | alle bestanden | Chromium 156 auf ARM, Wayland, echte Tasten, echter Lautsprecher |
+| 3D-Beispiele | rendern mit WebGL 1 im Software-Renderer des Testrechners; Dreiecks- und Aufrufzahlen wie geplant (4 992 / 26 und 4 464 / 11) | bestanden | **Bildrate auf dem Zero 2 W – nicht gemessen** |
+| Installationsskript, Kiosk-Start | Syntaxprüfung (`bash -n`) | fehlerfrei | **Ausführung auf Raspberry Pi OS** |
+| STL-Dateien | rechnerische Geometrieprüfung (`check_stl.py`), 13 Dateien | alle bestanden | Wandstärken-/Überhanganalyse durch einen Slicer |
+| Zusammenbau | virtuelle Montage, 19 Körper, 171 Paare | keine Kollision | Kabel, Schrauben, Fertigungstoleranzen |
+| Druck | – | **kein Probedruck** | alles |
+| Elektrischer Aufbau | – | **nicht aufgebaut** | alles |
+
+## 7.2 Annahmen
+
+| Nr. | Annahme | Wirkung, falls falsch |
+|---|---|---|
+| A1 | „HTML/Java“ = HTML5 + JavaScript + WebGL | Softwarekonzept ändert sich (Kapitel 1.2) |
+| A2 | 33 mm Dicke und 640×480-Querformat sind dir lieber als ein flacheres Gerät mit Hochformat-Display | anderes Display, neues Gehäuse |
+| A3 | Drucker: FDM, Düse 0,4 mm, Bett mindestens 160 × 90 mm, PLA oder PETG | Teile teilen oder drehen |
+| A4 | Markt Deutschland, Preise in Euro | Bezugsquellen und Summe |
+| A5 | Sockel der Pi-Stiftleiste 2,54 mm, Pi-Platine 1,5 mm dick | Lage des microSD-Schlitzes und der Pi-Stützen (± 0,5 mm) – Parameter `pi_hdr_base`, `pi_t` |
+| A6 | 32-Bit-System spart auf 512 MB spürbar Speicher | sonst 64 Bit nehmen |
+| A7 | Wandler-Wirkungsgrad 90 %, 90 % der Akkuenergie nutzbar | Laufzeit ± 15 % |
+| A8 | Vortransistor am LBO-Pin hat 4,7 kΩ / 47 kΩ (Typ MMUN2133) | Spannungsteiler an GPIO 26 neu rechnen |
+| A9 | Die Koppelkondensatoren auf der Verstärkerplatine liegen in den Eingängen | sonst 10 µF in Reihe ergänzen |
+
+## 7.3 Offene Punkte
+
+**Vor der Bestellung**
+
+| Nr. | Punkt |
+|---|---|
+| O1 | Rückfragen 1–3 beantworten (siehe README) |
+| O2 | Lieferbarkeit: Pi Zero 2 W(H), PowerBoost 1000C und passende Akkus waren am Stichtag bei mehreren Händlern vergriffen |
+| O3 | Schiebeschalter mit 4-mm-Hebel: Bezeichnung „G4“ beim Händler gegen dessen Maßbild prüfen |
+| O4 | Aktuelle stabile CircuitPython-Version für den Pico notieren |
+
+**Vor dem Anschließen**
+
+| Nr. | Punkt |
+|---|---|
+| O5 | Polung des Akkusteckers messen |
+| O6 | Ausgangsspannung der Ladeplatine ohne Last messen (5,1–5,3 V), bevor der Pi angeschlossen wird |
+| O7 | Farbbelegung/Position der USB-Testpunkte anhand des offiziellen Dokuments abgleichen; D+ und D− nicht vertauschen |
+| O8 | Spannungsteiler „Akku leer“ ist selbst berechnet → zunächst weglassen oder Spannung an GPIO 26 messen (≤ 3,3 V) |
+
+**Vor dem endgültigen Druck**
+
+| Nr. | Punkt |
+|---|---|
+| O9 | Testschritt 7 (3D-Leistung) – entscheidet, ob Variante A genügt |
+| O10 | Teststücke drucken; Maße aus Kapitel 5.5 an den eigenen Bauteilen nachmessen |
+| O11 | Bauteilhöhen auf der Displayrückseite im Bereich des oberen Trägers ansehen (im Modell pauschal 2,3 mm) |
+| O12 | Überstand der Micro-USB-Buchse der Ladeplatine über die Platinenkante messen (im Modell 0,4 mm) |
+| O13 | Export mit dem bei dir installierten OpenSCAD ausprobieren, falls du Parameter änderst |
+
+**Technisch ungeklärt (zeigt erst der Aufbau)**
+
+| Nr. | Punkt |
+|---|---|
+| O14 | Läuft Chromium mit 512 MB stabil genug? Ersatz: cog |
+| O15 | WebGL-Beschleunigung unter labwc bzw. cage auf dem Zero 2 W; ein Bericht nennt Flackern unter cage auf einem Pi 3B+ |
+| O16 | PWM-Ton an GPIO 19 zusammen mit dem DPI-Display |
+| O17 | Schaltet `gpio-poweroff` die Beleuchtung nach dem Herunterfahren zuverlässig ab? |
+| O18 | Wärme im geschlossenen Gehäuse |
+| O19 | Tastenumbelegung pro Spiel über uinput |
+
+## 7.4 Passen Einkaufsliste, Verdrahtung, Stromversorgung, Software und Gehäuse zusammen?
+
+| Prüfung | Ergebnis |
+|---|---|
+| Jedes Bauteil der Verdrahtung steht in der Einkaufsliste | ja (E1–E14) |
+| Jede Schraube/jeder Einsatz im Gehäuse steht in der Einkaufsliste | ja: 12 Einsätze; M2 × 10: 4; M2 × 14 Senkkopf: 4; M2 × 6: 11; M2,5 × 5: 2 |
+| Pinbelegung: Display, Ton, Akkusignal ohne Doppelbelegung | ja – GPIO 19 Ton, GPIO 26 Akkusignal, GPIO 18 Beleuchtung, Rest Display |
+| Tastencodes: Pico-Firmware = Server-Konfiguration = Menü = Beispielspiele | ja, per Test abgeglichen |
+| Rasterpositionen der Taster: Bestückungsplan = Gehäuseöffnungen | ja, beide aus denselben Koordinaten erzeugt |
+| Strombedarf ≤ Wandler | ja, typisch 0,56 A von 1 A; Spitze 0,92 A (knapp) |
+| Akku passt in die Wanne, Ladeplatine/Verstärker/Pico auf ihre Pfosten | ja (virtuelle Montage) |
+| Lautsprecherhöhe, Tasterhöhe | als Parameter geführt; Einkaufsliste nennt dieselben Werte wie das Modell |
+| Bekannte Unverträglichkeiten | in Kapitel 2.5 aufgeführt |
+
+## 7.5 Dateiübersicht
+
+| Pfad | Inhalt |
+|---|---|
+| `README.md` | Überblick, Rückfragen |
+| `docs/01` … `07` | dieser Bauplan |
+| `docs/img/` | Montageansicht, Explosionsdarstellung, Schnitt, Bestückungsplan |
+| `cad/zockziegel.scad` | parametrische CAD-Quelle |
+| `cad/stl/*.stl` | 10 Druckteile + 3 Teststücke (Tabelle in Kapitel 5.3) |
+| `cad/check/` | Teile in Einbaulage, Bauteil-Körper, `pruefbericht.json` |
+| `cad/export_stl.sh`, `cad/check_stl.py` | Export und Prüfung |
+| `software/install.sh` | Installation auf dem Pi |
+| `software/zockziegel/` | Server und Spiele-Import |
+| `software/www/` | Spielemenü |
+| `software/games/` | Ziegelbrecher (2D), Ziegelflug (3D), Tasten-/Soundtest, 3D-Leistungstest |
+| `software/pico/` | Tastenfirmware (CircuitPython) + Bibliothek `adafruit_hid` (MIT-Lizenz) |
+| `software/system/` | `config.txt`-Block, Audio-Overlay, Kiosk-Start, Dienste |
+| `software/tests/` | automatische Tests |
+| `zockziegel_v0.1.zip` | alles zusammen |
+
+Fremde Bestandteile: three.js r162 (MIT-Lizenz, `software/games/ziegelflug/THREE-LICENSE.txt`), Adafruit CircuitPython HID 6.1.10 (MIT-Lizenz, `software/pico/lib/adafruit_hid/LICENSE.txt`).

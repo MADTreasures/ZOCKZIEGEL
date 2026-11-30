@@ -122,7 +122,7 @@ bat_pocket = [bat_l + 1.5, bat_w + 1.5];  // Innenmass der Akkuwanne
 bat_x0 = W / 2 - bat_pocket[0] / 2;  bat_y0 = 30.3;
 bat_wall_h = 9.0;
 pico = [51, 21];  pico_x0 = 16;  pico_y0 = 5.5;  pico_stand = 3.5;
-pico_holes = [[2.0, 4.8], [2.0, 16.2], [49.0, 4.8], [49.0, 16.2]];   // Pico-Datenblatt: 4 x 2,1 mm
+pico_holes = [[2.0, 4.8], [2.0, 16.2], [49.0, 4.8], [49.0, 16.2]];   // Pico-Datenblatt Abb. 3: 4 x 2,1 mm, 2 mm / 4,8 mm vom Rand
 
 // oberer Traeger (PowerBoost + Verstaerker), haengt an den Display-Muttern
 ut_d0 = dp_d_back + dp_nut_h;  ut_t = 1.6;  ut_preload = 0.2;
@@ -368,8 +368,13 @@ module lower_tray() {
         translate([W / 2 - 9, bat_y0 - 2]) square([18, 4]);
       }
       // Pico: zwei Schraubpfosten (diagonal) und zwei Auflagen
+      // (die beiden Pfosten am USB-Ende sind zur Buchse hin abgeflacht: die 8 mm breite
+      //  Micro-USB-Buchse beginnt 1,7 mm neben der Lochmitte – Pico-Datenblatt, Abb. 3)
       for (i = [0 : 3]) translate([pico_x0 + pico_holes[i][0], pico_y0 + pico_holes[i][1], zb - pico_stand])
-        cylinder(d = 3.6, h = pico_stand + J);
+        linear_extrude(pico_stand + J) difference() {
+          circle(d = 3.6);
+          if (i < 2) translate([-3, pico_holes[i][1] < pico[1] / 2 ? 1.45 : -1.45 - 3]) square([6, 3]);
+        }
     }
     // Senkschrauben M2 x 14 durch Distanzhuelse und Tastenplatine
     for (p = pb_holes) at(p) {
@@ -513,7 +518,7 @@ module mock_board() {
 module mock_pico() {
   zp = z(lt_d0 + lt_t + pico_stand);
   box([pico_x0, pico_y0, zp - 1.0], [pico_x0 + pico[0], pico_y0 + pico[1], zp]);
-  box([pico_x0 - 1.3, pico_y0 + 6.7, zp], [pico_x0 + 4.5, pico_y0 + 14.3, zp + 2.8]);                      // Micro-USB (zeigt zur Platte)
+  box([pico_x0 - 1.3, pico_y0 + 6.5, zp], [pico_x0 + 4.5, pico_y0 + 14.5, zp + 2.8]);                      // Micro-USB (zeigt zur Platte)
   box([pico_x0 + 2, pico_y0 + 1, zp - 3.0], [pico_x0 + pico[0] - 2, pico_y0 + pico[1] - 1, zp - 1.0]);     // Litzen
 }
 module mock_powerboost() {

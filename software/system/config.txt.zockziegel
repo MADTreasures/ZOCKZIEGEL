@@ -1,5 +1,6 @@
 # >>> ZOCKZIEGEL (von install.sh eingetragen – Block nicht von Hand aufteilen) >>>
 # Reihenfolge ist wichtig: "dtparam"-Zeilen nach einem "dtoverlay" gehoeren zu diesem Overlay.
+[all]
 dtparam=audio=on
 camera_auto_detect=0
 display_auto_detect=0

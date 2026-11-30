@@ -3,7 +3,7 @@
 # Elf Taster haengen je zwischen einem GPIO und GND (interner Pull-up, keine
 # Matrix -> beliebige Tasten gleichzeitig, kein "Ghosting"). Der Pico meldet sie
 # dem Raspberry Pi als normale USB-Tastatur. Die Entprellung uebernimmt das
-# Modul "keypad" (Abtastung alle 5 ms).
+# Modul "keypad" (Abtastung alle 10 ms, laenger als das Prellen der Taster).
 #
 # Belegung aendern: einfach die Tabelle TASTEN anpassen. Die Tastencodes muessen
 # zu "buttons" in /etc/zockziegel/config.json passen (siehe docs/04_software.md).
@@ -38,7 +38,7 @@ TASTEN = (
 
 def main(durchlaeufe=None):
     tasten = keypad.Keys(tuple(t[1] for t in TASTEN), value_when_pressed=False,
-                         pull=True, interval=0.005)
+                         pull=True, interval=0.01)
     tastatur = Keyboard(usb_hid.devices)           # wartet, bis der Pi die Tastatur erkannt hat
     gedrueckt = set()
     n = 0
