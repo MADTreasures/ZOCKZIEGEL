@@ -48,6 +48,8 @@ PARTS = {  # Dateiname -> (Stueckzahl, Bezeichnung)
     "zockziegel_test_button.stl": (1, "Teststück Tastenpassung"),
     "zockziegel_test_fit.stl": (1, "Teststück Bohrungen/Schlitze"),
     "zockziegel_test_lip.stl": (1, "Teststück Falz (2 Hälften)"),
+    "zockziegel_front_ohne_einsaetze.stl": (0, "Variante: Frontschale ohne Gewindeeinsätze (statt front.stl)"),
+    "zockziegel_test_button_ohne_einsaetze.stl": (0, "Variante: Teststück Tastenpassung ohne Gewindeeinsätze"),
 }
 EXPECTED_BODIES = {"zockziegel_test_lip.stl": 2}
 

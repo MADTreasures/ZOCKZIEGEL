@@ -25,8 +25,19 @@ MOCKS="mock_display mock_pi mock_board mock_pico mock_powerboost mock_pam mock_b
 
 for p in $PRINT; do run "$p" print "stl/zockziegel_$p.stl"; done
 for p in $TESTS; do run "$p" print "stl/zockziegel_$p.stl"; done
+# Sparvariante: Frontschale und Tasten-Teststueck mit 1,7-mm-Kernloechern (M2-Schrauben direkt in den Kunststoff)
+EXTRA='-D insert_d=1.7'
+if [[ "$OPENSCAD" == *oscad.mjs* ]]; then
+  $OPENSCAD . zockziegel.scad stl/zockziegel_front_ohne_einsaetze.stl -D 'part="front"' -D 'mode="print"' $EXTRA
+  $OPENSCAD . zockziegel.scad stl/zockziegel_test_button_ohne_einsaetze.stl -D 'part="test_button"' -D 'mode="print"' $EXTRA
+else
+  $OPENSCAD -o stl/zockziegel_front_ohne_einsaetze.stl --export-format binstl -D 'part="front"' -D 'mode="print"' $EXTRA zockziegel.scad
+  $OPENSCAD -o stl/zockziegel_test_button_ohne_einsaetze.stl --export-format binstl -D 'part="test_button"' -D 'mode="print"' $EXTRA zockziegel.scad
+fi
 if [[ "${1:-}" != "--nur-druckteile" ]]; then
   for p in $PRINT; do run "$p" asm "check/asm_$p.stl"; done
   for p in $MOCKS; do run "$p" asm "check/$p.stl"; done
+  mkdir -p render
+  for p in paint_front paint_back; do run "$p" asm "render/$p.stl"; done   # graue Fugen, nur fuer die Bilder
 fi
 echo "Fertig."

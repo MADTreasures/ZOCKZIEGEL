@@ -18,24 +18,26 @@ if (!THREE_DIR) { console.error('THREE_DIR setzen (Ordner des npm-Pakets three)'
 const { chromium } = createRequire(import.meta.url)('playwright');
 fs.mkdirSync(out, { recursive: true });
 
-const C = { shell: '#d8d0bc', shell2: '#b9b09a', btn: '#8c3a26', tray: '#e2b23c', lcd: '#1d1d1f', pi: '#2e7d32', board: '#b58a1a', pico: '#1e6b3a', blue: '#1f5fb4', bat: '#9aa0a6', spk: '#4a4a4a', plug: '#777' };
+// Farbschema wie in zockziegel.scad (col_front, col_back, col_buttons, col_joints, col_trays)
+const C = { shell: '#b24a36', shell2: '#b24a36', btn: '#c9c5b6', joint: '#8f8f86', tray: '#e2b23c', lcd: '#1d1d1f', pi: '#2e7d32', board: '#b58a1a', pico: '#1e6b3a', blue: '#1f5fb4', bat: '#9aa0a6', spk: '#4a4a4a', plug: '#777' };
 // [Datei, Farbe, Explosionsversatz in Z, Deckkraft]
 const ASM = [
-  ['check/asm_front.stl', C.shell, 70, 1], ['check/asm_dpad.stl', C.btn, 95, 1], ['check/asm_action_button.stl', C.btn, 95, 1],
+  ['check/asm_front.stl', C.shell, 70, 1], ['render/paint_front.stl', C.joint, 70, 1], ['check/asm_dpad.stl', C.btn, 95, 1], ['check/asm_action_button.stl', C.btn, 95, 1],
   ['check/asm_pill_button.stl', C.btn, 95, 1], ['check/asm_menu_button.stl', C.btn, 95, 1],
   ['check/mock_display.stl', C.lcd, 38, 1], ['check/mock_board.stl', C.board, 38, 1], ['check/mock_speaker.stl', C.spk, 38, 1],
   ['check/asm_spacer.stl', C.tray, 18, 1], ['check/asm_speaker_pad.stl', C.tray, 18, 1], ['check/asm_upper_tray.stl', C.tray, 10, 1],
   ['check/mock_pi.stl', C.pi, -12, 1], ['check/mock_powerboost.stl', C.blue, -12, 1], ['check/mock_pam.stl', C.blue, -12, 1],
   ['check/asm_lower_tray.stl', C.tray, -28, 1], ['check/mock_battery.stl', C.bat, -50, 1], ['check/mock_pico.stl', C.pico, -50, 1],
-  ['check/asm_back.stl', C.shell2, -85, 1],
+  ['check/asm_back.stl', C.shell2, -85, 1], ['render/paint_back.stl', C.joint, -85, 1],
 ];
 const VIEWS = [
   { name: 'montage_vorn', files: ASM, explode: 0, dir: [0.55, -0.35, 1], hide: [], w: 900, h: 1200 },
-  { name: 'montage_hinten_offen', files: ASM, explode: 0, dir: [-0.5, -0.4, -1], hide: ['asm_back'], w: 900, h: 1200 },
-  { name: 'montage_ohne_traeger', files: ASM, explode: 0, dir: [-0.45, -0.35, -1], hide: ['asm_back', 'asm_lower_tray', 'asm_upper_tray', 'mock_battery', 'mock_pico', 'mock_powerboost', 'mock_pam', 'mock_pi'], w: 900, h: 1200 },
+  { name: 'montage_hinten', files: ASM, explode: 0, dir: [-0.55, -0.35, -1], hide: [], w: 900, h: 1200 },
+  { name: 'montage_hinten_offen', files: ASM, explode: 0, dir: [-0.5, -0.4, -1], hide: ['asm_back', 'paint_back'], w: 900, h: 1200 },
+  { name: 'montage_ohne_traeger', files: ASM, explode: 0, dir: [-0.45, -0.35, -1], hide: ['asm_back', 'paint_back', 'asm_lower_tray', 'asm_upper_tray', 'mock_battery', 'mock_pico', 'mock_powerboost', 'mock_pam', 'mock_pi'], w: 900, h: 1200 },
   { name: 'explosion', files: ASM, explode: 1, dir: [1, -0.25, 0.42], hide: [], w: 1500, h: 1100 },
-  { name: 'front_innen', files: [['check/asm_front.stl', C.shell, 0, 1]], explode: 0, dir: [-0.35, -0.45, -1], hide: [], w: 900, h: 1200 },
-  { name: 'rueck_innen', files: [['check/asm_back.stl', C.shell2, 0, 1]], explode: 0, dir: [0.35, -0.45, 1], hide: [], w: 900, h: 1200 },
+  { name: 'front_innen', files: [['check/asm_front.stl', C.shell, 0, 1], ['render/paint_front.stl', C.joint, 0, 1]], explode: 0, dir: [-0.35, -0.45, -1], hide: [], w: 900, h: 1200 },
+  { name: 'rueck_innen', files: [['check/asm_back.stl', C.shell2, 0, 1], ['render/paint_back.stl', C.joint, 0, 1]], explode: 0, dir: [0.35, -0.45, 1], hide: [], w: 900, h: 1200 },
   { name: 'schnitt_seite', files: ASM, explode: 0, dir: [1, 0, 0.0001], hide: [], clipX: 47.6, w: 1400, h: 500, up: [0, 0, 1] },
 ];
 

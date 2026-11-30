@@ -14,7 +14,7 @@
 //  steht jeweils daneben. Mit "ANNAHME" markierte Werte bitte nachmessen.
 // =====================================================================
 
-part = "assembly"; // [assembly, exploded, front, back, dpad, action_button, pill_button, menu_button, lower_tray, upper_tray, spacer, speaker_pad, test_button, test_fit, test_lip, mock_display, mock_pi, mock_board, mock_pico, mock_powerboost, mock_pam, mock_battery, mock_speaker, mock_plugs]
+part = "assembly"; // [assembly, exploded, paint_front, paint_back, front, back, dpad, action_button, pill_button, menu_button, lower_tray, upper_tray, spacer, speaker_pad, test_button, test_fit, test_lip, mock_display, mock_pi, mock_board, mock_pico, mock_powerboost, mock_pam, mock_battery, mock_speaker, mock_plugs]
 mode = "print";    // [print, asm]
 
 /* [Druck und Passungen] */
@@ -32,7 +32,8 @@ W = 83;  H = 157;  T = 33;
 wall    = 2.4;   // Seitenwaende (6 Bahnen bei 0,4-mm-Duese)
 face_t  = 2.0;   // Frontwand
 floor_t = 2.0;   // Rueckwand
-rc      = 6;     // Eckenradius aussen
+rc      = 2.5;   // Eckenradius aussen (klein = kantig wie ein Ziegel)
+edge_c  = 0.8;   // Fase an Front- und Rueckkante
 split_d = 14;    // Trennfuge: Frontschale reicht bis Tiefe 14
 lip_h   = 2.0;   // Hoehe der umlaufenden Zunge
 lip_t   = 1.1;   // Dicke der Zunge
@@ -63,10 +64,10 @@ sw_h = 5.0;         // Taster 6x6 mm, Hoehe 5,0 mm ueber der Platine (Omron B3F-
 row0_y = 79.0;      // Y der obersten Lochreihe
 
 /* [Tasten] */
-btn_d = 9.0;  btn_out = 1.8;  flange = 1.3;  flange_t = 1.2;
+btn_d = 8.6;  btn_r = 1.0;  btn_out = 1.8;  flange = 1.3;  flange_t = 1.2;   // Aktionstasten: quadratisch, Kantenlaenge btn_d
 dpad_arm = 9.0; dpad_span = 27.0; dpad_out = 2.5; dpad_disc = 30.0; dpad_disc_t = 1.0;
 pill_l = 10.0; pill_w = 4.5; pill_out = 1.0;
-menu_d = 5.5;  menu_out = 0.3;
+menu_d = 5.5;  menu_out = 0.3;   // MENU: kleines Quadrat
 
 /* [Lautsprecher: rund 28 mm] */
 spk_d = 28.0; spk_h = 5.5; spk_x = 61.5; spk_y = 18.8;
@@ -76,6 +77,21 @@ bat_l = 62.5; bat_w = 50.5; bat_t = 8.1;
 
 /* [Logo] */
 logo_px = 0.9; logo_depth = 0.6;
+
+/* [Ziegelmauer-Optik] */
+course_h = 11.5;   // Hoehe einer Steinschicht inkl. Fuge
+joint_w  = 1.6;    // Fugenbreite
+joint_d  = 0.6;    // Fugentiefe auf Front und Rueckseite (3 Schichten bei 0,2 mm)
+joint_ds = 0.5;    // Fugentiefe an den Seitenwaenden
+front_plain = [7]; // Schichten ohne Stossfugen: Fensterbank mit dem Schriftzug
+back_plain  = [11];// Namensstein auf der Rueckseite
+
+/* [Farben – nur fuer die Montageansicht; die Druckfarbe bestimmt das Filament] */
+col_front   = "#b24a36";   // Schalen: Ziegelrot
+col_back    = "#b24a36";
+col_buttons = "#c9c5b6";   // Tasten: helles Moertelgrau
+col_joints  = "#8f8f86";   // Fugen (ausgemalt)
+col_trays   = "#e0b040";   // Traeger, Huelsen (innen, im Bild zur Unterscheidung gelb)
 
 $fn = 48;
 J = 0.2;   // Ueberlappung beim Verschmelzen von Koerpern (vermeidet hauchduenne Restflaechen)
@@ -145,9 +161,26 @@ module outline(inset = 0) {
   offset(delta = -inset) translate([rc, rc]) offset(r = rc) square([W - 2 * rc, H - 2 * rc]);
 }
 module slab(z0, z1, inset = 0) { translate([0, 0, z0]) linear_extrude(z1 - z0) outline(inset); }
+// Kantenfase: Pyramidenstumpf aus vier ebenen 45-Grad-Flaechen; wird mit dem
+// Gehaeusekoerper geschnitten. z1 = Hoehe der Aussenflaeche, up = true: Fase an
+// der Oberkante (Front), false: an der Unterkante (Rueckseite).
+module chamfer_frustum(z1, c, up = true) {
+  e = 10;
+  translate([W / 2, H / 2, up ? z1 - c - e : z1 + c + e]) mirror([0, 0, up ? 0 : 1])
+    linear_extrude(c + e, scale = [(W / 2 - c) / (W / 2 + e), (H / 2 - c) / (H / 2 + e)], slices = 1)
+      square([W + 2 * e, H + 2 * e], center = true);
+}
 module at(p) { translate([p[0], p[1], 0]) children(); }
-module pill2d(l, w) { hull() { translate([-(l - w) / 2, 0]) circle(d = w); translate([(l - w) / 2, 0]) circle(d = w); } }
-module cross2d(span, arm, r = 1.2) {
+module rsq2d(a, b, r) { offset(r = r) square([a - 2 * r, b - 2 * r], center = true); }   // Rechteck mit runden Ecken
+module pill2d(l, w) { rsq2d(l, w, 0.8); }          // START/SELECT: kleine "Ziegel"
+module btn2d() { rsq2d(btn_d, btn_d, btn_r); }     // A/B/X/Y
+module menu2d() { rsq2d(menu_d, menu_d, 0.8); }
+// Kragen der Aktionstasten: Quadrat mit abgeschraegten Ecken, damit sich die vier Nachbarn nicht beruehren
+module btn_flange2d() {
+  h = btn_d + 2 * flange;
+  intersection() { square(h, center = true); rotate(45) square((h - 3.0) * sqrt(2), center = true); }
+}
+module cross2d(span, arm, r = 0.6) {
   offset(r = r) offset(delta = -r) union() { square([span, arm], center = true); square([arm, span], center = true); }
 }
 // Grundrisse fuer Dome, die mit der Wand verschmelzen (stumpfer Uebergang statt
@@ -171,6 +204,76 @@ module front_boss(p, d_top, od = 6.4, hole = insert_d, hole_len = insert_len + 1
     translate([0, 0, z(d_top)]) linear_extrude(d_top - face_t + J) { if ($children > 0) children(); else at(p) circle(d = od); }
     at(p) translate([0, 0, z(d_top) - 0.01]) cylinder(d = hole, h = hole_len);
   }
+}
+
+// ---------------------------------------------------------- Ziegelmauer ---
+// Laeuferverband: zwei Steine je Schicht, jede zweite Schicht um einen halben
+// Stein versetzt. Die Fugen sind Nuten; alle Nuten liegen so, dass sie ohne
+// Stuetzen druckbar sind (auf Front/Rueckseite 1,6 mm breit = kurze Bruecke,
+// an den Seitenwaenden laufen sie in Druckrichtung senkrecht).
+n_courses = floor(H / course_h);                       // Anzahl der Lagerfugen
+function course_joints(k) = (k % 2 == 0) ? [W / 2] : [W / 4, 3 * W / 4];
+module bond2d(plain = []) {
+  for (k = [1 : n_courses]) translate([-2, k * course_h - joint_w / 2]) square([W + 4, joint_w]);
+  for (k = [0 : n_courses]) if (len(search(k, plain)) == 0) {
+    y0 = (k == 0) ? -2 : k * course_h;
+    y1 = (k == n_courses) ? H + 2 : (k + 1) * course_h;
+    for (x = course_joints(k)) translate([x - joint_w / 2, y0]) square([joint_w, y1 - y0]);
+  }
+}
+// Bereiche der Front, in denen keine Fuge verlaufen darf (Fenster, Tasten, Lautsprecher)
+module front_keepout2d() {
+  m = 1.6;
+  translate([act_x0 - 1.5 - m, act_y0 - 1.5 - m]) square([dp_act_w + 3 + 2 * m, dp_act_h + 3 + 2 * m]);
+  // je Tastengruppe EINE glatte, rechteckige Flaeche, damit keine Fugenreste zwischen den Tasten stehen bleiben
+  at(dpad_c) square(dpad_span + 2 * (m + tol), center = true);
+  at(abxy_c) square(2 * R35 + btn_d + 2 * (m + tol), center = true);
+  offset(delta = m + tol) hull() { for (p = [sel_c, sta_c]) at(p) pill2d(pill_l, pill_w); at(menu_c) menu2d(); }
+  at(slide_c) square([11.6 + 2 * m, 7.6 + 2 * m], center = true);
+  at([spk_x, spk_y]) circle(r = 13.2);
+}
+led_pos = [[9.78, 1.14], [6.22, 1.14], [5.43, 20.86]];   // Leuchtdioden der Ladeplatine: Laden, Voll, Akku leer
+module back_keepout2d() {
+  for (p = case_screws) at(p) circle(r = 3.8);
+  for (l = led_pos) translate([pbst_x0 + l[0], pbst_y1 - l[1]]) circle(r = 2.0);
+}
+module front_joints2d() { difference() { bond2d(front_plain); front_keepout2d(); } }
+module back_joints2d()  { difference() { bond2d(back_plain);  back_keepout2d();  } }
+// Fugen an den vier Seitenwaenden; d0..d1 = Tiefenbereich ab Aussenflaeche, z0..z1 = Hoehenbereich
+// Die Seitenfugen sind je Flanke 0,1 mm schmaler als die Fugen auf Front/Rueckseite:
+// so fallen an den Kanten keine Flaechen exakt aufeinander (saubere Netze).
+module side_joints(z0, z1, d0, d1) {
+  w = joint_w - 0.2;
+  difference() {
+    union() {
+      for (k = [1 : n_courses]) for (right = [0, 1])
+        translate([right ? W - d1 : d0, k * course_h - w / 2, z0]) cube([d1 - d0, w, z1 - z0]);
+      for (x = course_joints(0)) translate([x - w / 2, d0, z0]) cube([w, d1 - d0, z1 - z0]);
+      for (x = course_joints(n_courses)) translate([x - w / 2, H - d1, z0]) cube([w, d1 - d0, z1 - z0]);
+    }
+    // nicht durch den microSD-Schlitz (rechts) und die Ladebuchse (links)
+    translate([W - 3, sd_y - 9.5, z(sd_d) - 4.5]) cube([6, 19, 9]);
+    translate([-3, pbst_y1 - pbst_usb_y - 7.5, z(usb_d) - 5.5]) cube([6, 15, 30]);
+  }
+}
+side_z_back = 16.5;       // Rueckschale: Seitenfugen enden unter dem duennwandigen Falz
+// "Farbe": duenne Koerper am Fugengrund – nur fuer die Bilder (graue Fugen), NICHT drucken
+module paint_front() {
+  intersection() { slab(Zs, T, 0.3); union() {
+    translate([0, 0, T - joint_d + 0.03]) linear_extrude(0.17) front_joints2d();
+    side_joints(Zs + 0.2, T - edge_c - 0.4, joint_ds - 0.2, joint_ds - 0.03);
+  } }
+}
+module paint_back() {
+  intersection() { slab(0, Zs, 0.3); union() {
+    translate([0, 0, joint_d - 0.2]) linear_extrude(0.17) difference() { back_joints2d(); vents2d(0.3); }
+    side_joints(edge_c + 0.4, side_z_back - 0.2, joint_ds - 0.2, joint_ds - 0.03);
+  } }
+}
+// offene Fugen hinter dem Pi = Lueftungsschlitze (wie offene Stossfugen einer Klinkerfassade)
+module vents2d(grow = 0) {
+  for (k = [8, 9, 10]) for (seg = [[22.5, 39.5], [43.5, 64.5]])
+    translate([seg[0] - grow, k * course_h - joint_w / 2 - grow]) square([seg[1] - seg[0] + 2 * grow, joint_w + 2 * grow]);
 }
 
 // ------------------------------------------------------------- Pixel-Logo ---
@@ -201,8 +304,8 @@ module front_shell() {
       // Schale: Aussenkoerper mit Fase an der Frontkante, innen hohl
       difference() {
         union() {
-          slab(Zs, T - 1.2);
-          hull() { slab(T - 1.2, T - 1.19); slab(T - 0.01, T, 1.2); }
+          slab(Zs, T - 4);
+          intersection() { slab(T - 4 - J, T); chamfer_frustum(T, edge_c, true); }   // vorderer Teil mit Fase
         }
         slab(Zs - 1, T - face_t, wall);
       }
@@ -236,10 +339,10 @@ module front_shell() {
     // Steuerkreuz
     at(dpad_c) translate([0, 0, T - face_t - 1]) linear_extrude(face_t + 2) offset(delta = tol) cross2d(dpad_span, dpad_arm);
     // A/B/X/Y
-    for (s = abxy_sw) at(abxy_c) translate([s[0], s[1], T - face_t - 1]) cylinder(d = btn_d + 2 * tol, h = face_t + 2);
+    for (s = abxy_sw) at(abxy_c) translate([s[0], s[1], T - face_t - 1]) linear_extrude(face_t + 2) offset(r = tol) btn2d();
     // START / SELECT / MENU
-    for (p = [sel_c, sta_c]) at(p) translate([0, 0, T - face_t - 1]) linear_extrude(face_t + 2) offset(delta = tol) pill2d(pill_l, pill_w);
-    at(menu_c) translate([0, 0, T - face_t - 1]) cylinder(d = menu_d + 2 * tol, h = face_t + 2);
+    for (p = [sel_c, sta_c]) at(p) translate([0, 0, T - face_t - 1]) linear_extrude(face_t + 2) offset(r = tol) pill2d(pill_l, pill_w);
+    at(menu_c) translate([0, 0, T - face_t - 1]) linear_extrude(face_t + 2) offset(r = tol) menu2d();
     // Schiebeschalter: Schlitz + flache Fingermulde
     at(slide_c) {
       translate([-2.4, -1.1, T - face_t - 1]) cube([4.8, 2.2, face_t + 2]);
@@ -248,13 +351,17 @@ module front_shell() {
         translate([-5.8 - J, -3.8 - J, T + J]) cube([11.6 + 2 * J, 7.6 + 2 * J, 0.01]);
       }
     }
-    // Lautsprechergitter: waagrechte Schlitze innerhalb eines Kreises
-    at([spk_x, spk_y]) for (i = [-3 : 3]) {
-      half = sqrt(11.5 * 11.5 - pow(i * 3.2, 2)) - 0.4;
-      translate([-half, i * 3.2 - 0.8, T - face_t - 1]) cube([2 * half, 1.6, face_t + 2]);
+    // Lautsprechergitter: Schlitze im Mauerverband (jede zweite Reihe versetzt)
+    at([spk_x, spk_y]) for (i = [-3 : 3]) for (j = [-2 : 2]) {
+      x = j * 6.6 + (abs(i) % 2) * 3.3; y = i * 3.2;
+      if (norm([abs(x) + 2.5, abs(y) + 0.8]) <= 12)
+        translate([x, y, T - face_t - 1]) linear_extrude(face_t + 2) rsq2d(5.0, 1.6, 0.5);
     }
-    // Schriftzug ZOCKZIEGEL, vertieft, unter dem Display
-    translate([W / 2 - pixel_text_w("ZOCKZIEGEL", logo_px) / 2, (act_y0 + row_y(6) + dpad_disc / 2) / 2 - 3.5 * logo_px + 0.6, T - logo_depth])
+    // Fugen der Ziegelmauer: Front und Seitenwaende
+    translate([0, 0, T - joint_d]) linear_extrude(joint_d + J) front_joints2d();
+    side_joints(Zs - J, T + J, -J, joint_ds);
+    // Schriftzug ZOCKZIEGEL, vertieft, mittig auf der "Fensterbank" unter dem Display
+    translate([W / 2 - pixel_text_w("ZOCKZIEGEL", logo_px) / 2, (front_plain[0] + 0.5) * course_h - 3.5 * logo_px, T - logo_depth])
       linear_extrude(logo_depth + 1) pixel_text2d("ZOCKZIEGEL", logo_px);
   }
 }
@@ -266,8 +373,8 @@ module back_shell() {
     union() {
       difference() {
         union() {
-          hull() { slab(0, 0.01, 1.2); slab(1.2, 1.21); }     // Fase 1,2 mm an der hinteren Kante
-          slab(1.2, Zs);
+          intersection() { slab(0, 4 + J); chamfer_frustum(0, edge_c, false); }   // hinterer Teil mit Fase
+          slab(4, Zs);
         }
         slab(floor_t, Zs + 1, wall);
       }
@@ -292,12 +399,16 @@ module back_shell() {
     translate([W + 5.2, sd_y, z(sd_d)]) rotate([90, 0, 0]) cylinder(r = 6, h = 9, center = true, $fn = 64);
     // Micro-USB-Ladebuchse (linke Wand), nach oben zur Trennfuge offen
     translate([-1, usb_y - 6, z(usb_d) - 4.0]) cube([wall + 2, 12, Zs - z(usb_d) + 5]);
-    // Lueftungsschlitze hinter dem Pi
-    for (i = [0 : 5]) translate([pi_x0 + 9 + i * 8.4, pi_y0 + 4, -1]) hull() {
-      cylinder(d = 1.8, h = floor_t + 2); translate([0, pi_h - 8, 0]) cylinder(d = 1.8, h = floor_t + 2);
-    }
+    // Fugen der Ziegelmauer: Rueckseite und Seitenwaende
+    translate([0, 0, -J]) linear_extrude(joint_d + J) back_joints2d();
+    side_joints(-J, side_z_back, -J, joint_ds);
+    // Lueftung hinter dem Pi: sechs Fugenstuecke sind durchgehend offen
+    translate([0, 0, -1]) linear_extrude(floor_t + 2) vents2d();
+    // Namensstein: Schriftzug von hinten lesbar (gespiegelt), vertieft
+    translate([W / 2 + pixel_text_w("ZOCKZIEGEL", 1.0) / 2, (back_plain[0] + 0.5) * course_h - 3.5, -J])
+      mirror([1, 0, 0]) linear_extrude(joint_d + J) pixel_text2d("ZOCKZIEGEL", 1.0);
     // Lichtloecher ueber den LEDs der Ladeplatine: Laden, Voll, Akku leer
-    for (l = [[9.78, 1.14], [6.22, 1.14], [5.43, 20.86]])
+    for (l = led_pos)
       translate([pbst_x0 + l[0], pbst_y1 - l[1], -1]) cylinder(d = 2.0, h = floor_t + 2);
   }
 }
@@ -307,14 +418,14 @@ module back_shell() {
 module action_button(asm = false) {
   h = face_t + btn_play + btn_out;
   translate(asm ? [0, 0, z(face_t + btn_play + flange_t)] : [0, 0, 0]) {
-    cylinder(d = btn_d + 2 * flange, h = flange_t);
-    hull() { cylinder(d = btn_d, h = flange_t + h - 0.6); cylinder(d = btn_d - 1.2, h = flange_t + h); }
+    linear_extrude(flange_t) btn_flange2d();
+    hull() { linear_extrude(flange_t + h - 0.6) btn2d(); linear_extrude(flange_t + h) offset(delta = -0.6) btn2d(); }
   }
 }
 module pill_button(asm = false) {
   h = face_t + btn_play + pill_out;
   translate(asm ? [0, 0, z(face_t + btn_play + flange_t)] : [0, 0, 0]) {
-    linear_extrude(flange_t) offset(delta = flange) pill2d(pill_l, pill_w);
+    linear_extrude(flange_t) offset(r = flange) pill2d(pill_l, pill_w);
     hull() {
       linear_extrude(flange_t + h - 0.5) pill2d(pill_l, pill_w);
       linear_extrude(flange_t + h) offset(delta = -0.5) pill2d(pill_l, pill_w);
@@ -324,8 +435,8 @@ module pill_button(asm = false) {
 module menu_button(asm = false) {
   h = face_t + btn_play + menu_out;
   translate(asm ? [0, 0, z(face_t + btn_play + flange_t)] : [0, 0, 0]) {
-    cylinder(d = menu_d + 2 * flange, h = flange_t);
-    hull() { cylinder(d = menu_d, h = flange_t + h - 0.4); cylinder(d = menu_d - 0.8, h = flange_t + h); }
+    linear_extrude(flange_t) offset(r = flange) menu2d();
+    hull() { linear_extrude(flange_t + h - 0.4) menu2d(); linear_extrude(flange_t + h) offset(delta = -0.4) menu2d(); }
   }
 }
 // Steuerkreuz: Scheibe liegt auf vier Tastern; als Kippgelenk dient eine von
@@ -441,8 +552,11 @@ module test_button() {
           translate([0, 0, pb_d - insert_len - 1.2]) cylinder(d = insert_d, h = insert_len + 2);
         }
     }
-    translate([5 + 3 * P, 15, -1]) cylinder(d = btn_d + 2 * tol, h = face_t + 2);
-    translate([5 + 3 * P + 13.5, 24.5, -1]) rotate(0) linear_extrude(face_t + 2) offset(delta = tol) pill2d(pill_l, pill_w);
+    translate([5 + 3 * P, 15, -1]) linear_extrude(face_t + 2) offset(r = tol) btn2d();
+    translate([5 + 3 * P + 13.5, 24.5, -1]) linear_extrude(face_t + 2) offset(r = tol) pill2d(pill_l, pill_w);
+    // ein Stueck Fuge zum Ausprobieren (Breite, Tiefe, Ausmalen)
+    translate([-1, 6, -J]) cube([bx + 2, joint_w, joint_d + J]);
+    translate([27, -1, -J]) cube([joint_w, 7.8, joint_d + J]);
   }
 }
 // 2) Passprobe: Einsatzbohrungen, Kernloch, Schlitze fuer USB, microSD, Schalter
@@ -457,7 +571,7 @@ module test_fit() {
     translate([4, 14, -1]) cube([12, 8 + 1, 2.4 + 1]);            // Micro-USB-Oeffnung (liegend)
     translate([20, 12.5, 2]) cube([13, 2.8, 10]);                 // microSD-Schlitz
     translate([20, 17, -1]) cube([4.8, 2.2, 10]);                 // Schlitz Schiebeschalter
-    translate([28, 16, -1]) cylinder(d = menu_d + 2 * tol, h = 10);
+    translate([28, 17, -1]) linear_extrude(10) offset(r = tol) menu2d();
   }
 }
 // 3) Falzprobe: je 30 mm Zunge (Front) und Falz (Rueck) zum Zusammenstecken
@@ -566,21 +680,24 @@ module mocks() {
 module flip(zref) { translate([0, H, zref]) rotate([180, 0, 0]) children(); }   // Vorderseite nach unten aufs Druckbett
 
 if (part == "assembly") {
-  color("#c9c2b0", 0.35) front_shell();
-  color("#a39c8a", 0.35) back_shell();
-  color("#7c2f1e") buttons_asm();
-  color("#e0b040") { lower_tray(); upper_tray(); spacers_asm(); speaker_pad_asm(); }
+  color(col_front, 0.35) front_shell();
+  color(col_back, 0.35) back_shell();
+  color(col_joints) { paint_front(); paint_back(); }
+  color(col_buttons) buttons_asm();
+  color(col_trays) { lower_tray(); upper_tray(); spacers_asm(); speaker_pad_asm(); }
   mocks();
 } else if (part == "exploded") {
-  translate([0, 0, 60]) color("#c9c2b0") front_shell();
-  translate([0, 0, 85]) color("#7c2f1e") buttons_asm();
+  translate([0, 0, 60]) { color(col_front) front_shell(); color(col_joints) paint_front(); }
+  translate([0, 0, 85]) color(col_buttons) buttons_asm();
   translate([0, 0, 30]) { color("#1c1c1c") mock_display(); color("#b58900") mock_board(); color("#424242") mock_speaker(); }
-  translate([0, 0, 5]) color("#e0b040") { upper_tray(); spacers_asm(); }
+  translate([0, 0, 5]) color(col_trays) { upper_tray(); spacers_asm(); }
   translate([0, 0, -10]) { color("#2e7d32") mock_pi(); color("#1565c0") { mock_powerboost(); mock_pam(); } }
-  translate([0, 0, -25]) color("#e0b040") lower_tray();
+  translate([0, 0, -25]) color(col_trays) lower_tray();
   translate([0, 0, -45]) { color("#9e9e9e") mock_battery(); color("#1b5e20") mock_pico(); }
-  translate([0, 0, -80]) color("#a39c8a") back_shell();
+  translate([0, 0, -80]) { color(col_back) back_shell(); color(col_joints) paint_back(); }
 }
+else if (part == "paint_front")   paint_front();
+else if (part == "paint_back")    paint_back();
 else if (part == "front")         { if (mode == "print") flip(T) front_shell(); else front_shell(); }
 else if (part == "back")          back_shell();
 else if (part == "dpad")          { if (mode == "print") dpad(); else at(dpad_c) dpad(true); }
