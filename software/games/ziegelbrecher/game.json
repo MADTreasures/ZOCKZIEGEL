@@ -1,0 +1,8 @@
+{
+  "title": "Ziegelbrecher",
+  "description": "Schlage alle Ziegel mit dem Ball weg.",
+  "type": "2d",
+  "entry": "index.html",
+  "controls": "◀ ▶ Schläger · A Ball starten · START Pause",
+  "order": 10
+}

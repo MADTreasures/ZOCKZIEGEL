@@ -1,0 +1,8 @@
+{
+  "title": "Ziegelflug",
+  "description": "Fliege durch die Lücken der Ziegelwände.",
+  "type": "3d",
+  "entry": "index.html",
+  "controls": "Steuerkreuz lenken · A Start · START Pause",
+  "order": 20
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>ZOCKZIEGEL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Spielemenue. Bedienung nur mit Tasten: Steuerkreuz, A, B, START, MENU. -->
+<main id="menu" class="screen">
+  <header class="bar">
+    <h1 class="logo" aria-label="ZOCKZIEGEL"><span>ZOCK</span><span>ZIEGEL</span></h1>
+    <div class="status" id="status" aria-live="polite"></div>
+  </header>
+  <ol id="games" class="games" aria-label="Spiele"></ol>
+  <p id="empty" class="empty" hidden>
+    Keine Spiele gefunden.<br>Lege einen Ordner mit <code>index.html</code> in <code>games/</code> ab.
+  </p>
+  <footer class="hints">
+    <span><b>▲▼</b> wählen</span><span><b>A</b> starten</span><span><b>START</b> Einstellungen</span>
+  </footer>
+</main>
+
+<div id="stage" class="stage" hidden>
+  <iframe id="frame" title="Spiel"
+          allow="autoplay; gamepad; fullscreen"
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
+</div>
+
+<section id="overlay" class="overlay" hidden tabindex="-1" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 id="overlay-title">Einstellungen</h2>
+    <ul id="overlay-items" class="items"></ul>
+    <p id="overlay-info" class="info"></p>
+    <p class="hints small"><span><b>▲▼</b> wählen</span><span><b>◀▶</b> ändern</span><span><b>A</b> ok</span><span><b>B</b> zurück</span></p>
+  </div>
+</section>
+
+<section id="notice" class="notice" hidden role="alert">
+  <div class="panel"><h2 id="notice-title"></h2><p id="notice-text"></p></div>
+</section>
+
+<script src="launcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* ZOCKZIEGEL Spielemenue – ausgelegt fuer kleine Displays (ab 320 x 240),
+   skaliert ueber die kuerzere Bildschirmkante (vmin). Keine externen Schriften. */
+:root {
+  --bg: #1b1410;
+  --bg2: #2a1e17;
+  --brick: #b5482f;
+  --brick-hi: #e0673f;
+  --cream: #f3e6c8;
+  --dim: #a89878;
+  --ok: #7fc97a;
+  --warn: #ffc940;
+  --u: clamp(8px, 2.6vmin, 20px);   /* Grundeinheit */
+  font-family: "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--cream);
+  font-size: calc(var(--u) * 1.5); line-height: 1.25;
+  cursor: none; user-select: none; -webkit-user-select: none;
+}
+[hidden] { display: none !important; }
+.screen { display: flex; flex-direction: column; height: 100%; }
+
+.bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--u) * .7) calc(var(--u) * 1.2);
+  background: var(--brick); color: var(--cream);
+  border-bottom: calc(var(--u) * .35) solid #7c2f1e;
+}
+.logo { margin: 0; font-size: calc(var(--u) * 2.3); letter-spacing: .08em; font-weight: 700; }
+.logo span:last-child { color: #2a120b; }
+.status { font-size: calc(var(--u) * 1.15); text-align: right; white-space: nowrap; }
+.status .warn { color: var(--warn); font-weight: 700; }
+
+.games {
+  flex: 1; margin: 0; padding: calc(var(--u) * .8); list-style: none;
+  overflow: hidden; display: flex; flex-direction: column; gap: calc(var(--u) * .6);
+}
+.game {
+  display: grid; grid-template-columns: auto 1fr; gap: 0 calc(var(--u) * 1);
+  align-items: center;
+  padding: calc(var(--u) * .7) calc(var(--u) * 1);
+  background: var(--bg2); border: calc(var(--u) * .25) solid transparent;
+  border-radius: calc(var(--u) * .5);
+}
+.game .badge {
+  grid-row: span 2; min-width: 3.2em; text-align: center; font-weight: 700;
+  padding: .35em .3em; border-radius: .3em; background: #46332a; color: var(--cream);
+}
+.game .badge.t3d { background: #2f5a70; }
+.game .title { font-weight: 700; font-size: calc(var(--u) * 1.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game .desc { color: var(--dim); font-size: calc(var(--u) * 1.15); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game.sel { border-color: var(--brick-hi); background: #3a261c; }
+.game.sel .title::before { content: "▶ "; color: var(--brick-hi); }
+.empty { flex: 1; padding: calc(var(--u) * 2); text-align: center; color: var(--dim); }
+
+.hints {
+  margin: 0; display: flex; gap: calc(var(--u) * 1.4); justify-content: center; flex-wrap: wrap;
+  padding: calc(var(--u) * .55); background: #120d0a; color: var(--dim);
+  font-size: calc(var(--u) * 1.1);
+}
+.hints b { color: var(--cream); }
+.hints.small { background: none; padding: calc(var(--u) * .8) 0 0; }
+
+.stage { position: fixed; inset: 0; background: #000; }
+.stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+
+.overlay, .notice {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 6, 4, .82); outline: none; z-index: 10;
+}
+.notice { z-index: 20; background: var(--bg); }
+.panel {
+  width: min(92vw, calc(var(--u) * 34)); max-height: 94vh; overflow: hidden;
+  padding: calc(var(--u) * 1.2); background: var(--bg2);
+  border: calc(var(--u) * .3) solid var(--brick); border-radius: calc(var(--u) * .6);
+}
+.panel h2 { margin: 0 0 calc(var(--u) * .8); font-size: calc(var(--u) * 1.8); color: var(--brick-hi); }
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .35); }
+.items li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1em;
+  padding: calc(var(--u) * .5) calc(var(--u) * .8); border-radius: calc(var(--u) * .4);
+  border: calc(var(--u) * .2) solid transparent;
+}
+.items li.sel { border-color: var(--brick-hi); background: #3a261c; }
+.items .value { color: var(--ok); white-space: nowrap; letter-spacing: -.05em; }
+.info { margin: calc(var(--u) * .8) 0 0; color: var(--dim); font-size: calc(var(--u) * 1.05); min-height: 2.5em; white-space: pre-line; }
+.notice p { margin: 0; color: var(--cream); white-space: pre-line; }

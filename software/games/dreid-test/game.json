@@ -1,0 +1,8 @@
+{
+  "title": "3D-Leistungstest",
+  "description": "WebGL-Diagnose und Bildraten-Messung.",
+  "type": "3d",
+  "entry": "index.html",
+  "controls": "◀ ▶ Stufe · A Messung starten (60 s)",
+  "order": 91
+}

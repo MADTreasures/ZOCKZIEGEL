@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ziegelbrecher</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #120d0a; overflow: hidden; cursor: none; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* Ziegelbrecher – einfaches 2D-Beispielspiel fuer den ZOCKZIEGEL.
+   Reines Canvas-2D + WebAudio, keine Bibliotheken, keine Netzwerkzugriffe.
+   Tasten: Pfeil links/rechts = Schlaeger, Leertaste (A) = Ball starten,
+           Enter (START) = Pause. Bestwert wird in localStorage gespeichert. */
+(() => {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W = 320, H = 240;            // logische Aufloesung, wird an das Seitenverhaeltnis angepasst
+
+  function resize() {
+    const portrait = innerHeight > innerWidth;
+    W = portrait ? 240 : 320;
+    H = Math.round(W * innerHeight / innerWidth);
+    H = Math.max(200, Math.min(H, 360));
+    canvas.width = W; canvas.height = H;
+    layout();
+  }
+
+  // ------------------------------------------------------------- Ton ---
+  let audio = null;
+  function beep(freq, dur = 0.06, type = 'square', vol = 0.15) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + dur);
+    } catch (e) { /* kein Ton verfuegbar */ }
+  }
+
+  // ----------------------------------------------------------- Zustand ---
+  const COLS = 8, ROWS = 5;
+  const COLORS = ['#e0673f', '#d9a441', '#7fc97a', '#5aa9d6', '#b07cc6'];
+  const s = {
+    mode: 'title',            // title | serve | play | pause | over | won
+    score: 0, lives: 3, level: 1, best: 0,
+    paddle: { x: 0, w: 46, h: 6, y: 0 },
+    ball: { x: 0, y: 0, vx: 0, vy: 0, r: 3 },
+    bricks: [], bw: 0, bh: 10, top: 28,
+  };
+  try { s.best = Number(localStorage.getItem('ziegelbrecher.best')) || 0; } catch (e) { /* egal */ }
+
+  function layout() {
+    s.bw = Math.floor((W - 8) / COLS);
+    s.paddle.y = H - 16;
+    s.paddle.x = Math.min(Math.max(s.paddle.x || W / 2, s.paddle.w / 2), W - s.paddle.w / 2);
+  }
+
+  function newLevel() {
+    s.bricks = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) s.bricks.push({ r, c, alive: true });
+    serve();
+  }
+
+  function serve() {
+    s.mode = 'serve';
+    s.ball.vx = 0; s.ball.vy = 0;
+  }
+
+  function newGame() {
+    s.score = 0; s.lives = 3; s.level = 1;
+    newLevel();
+  }
+
+  function launch() {
+    const speed = 150 + 15 * (s.level - 1);
+    const angle = (-90 + (Math.random() * 60 - 30)) * Math.PI / 180;
+    s.ball.vx = Math.cos(angle) * speed;
+    s.ball.vy = Math.sin(angle) * speed;
+    s.mode = 'play';
+    beep(660, 0.05);
+  }
+
+  // ------------------------------------------------------------ Eingabe ---
+  const held = { left: false, right: false };
+  function padState() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of pads) {
+      if (!p) continue;
+      return {
+        left: (p.axes[0] || 0) < -0.4 || (p.buttons[14] && p.buttons[14].pressed),
+        right: (p.axes[0] || 0) > 0.4 || (p.buttons[15] && p.buttons[15].pressed),
+      };
+    }
+    return { left: false, right: false };
+  }
+
+  function action() {
+    if (s.mode === 'title' || s.mode === 'over' || s.mode === 'won') newGame();
+    else if (s.mode === 'serve') launch();
+  }
+
+  addEventListener('keydown', (ev) => {
+    if (ev.code === 'ArrowLeft') held.left = true;
+    else if (ev.code === 'ArrowRight') held.right = true;
+    else if (ev.code === 'Space' && !ev.repeat) action();
+    else if (ev.code === 'Enter' && !ev.repeat) {
+      if (s.mode === 'play') s.mode = 'pause';
+      else if (s.mode === 'pause') s.mode = 'play';
+      else action();
+    } else return;
+    ev.preventDefault();
+  });
+  addEventListener('keyup', (ev) => {
+    if (ev.code === 'ArrowLeft') held.left = false;
+    if (ev.code === 'ArrowRight') held.right = false;
+  });
+  addEventListener('blur', () => { held.left = held.right = false; if (s.mode === 'play') s.mode = 'pause'; });
+
+  // -------------------------------------------------------------- Logik ---
+  function brickRect(b) {
+    return { x: 4 + b.c * s.bw + 1, y: s.top + b.r * (s.bh + 2), w: s.bw - 2, h: s.bh };
+  }
+
+  function step(dt) {
+    const pad = padState();
+    const dir = (held.right || pad.right ? 1 : 0) - (held.left || pad.left ? 1 : 0);
+    const p = s.paddle, b = s.ball;
+    p.x = Math.min(Math.max(p.x + dir * 210 * dt, p.w / 2), W - p.w / 2);
+    if (s.mode === 'serve' || s.mode === 'title') { b.x = p.x; b.y = p.y - b.r - 1; }
+    if (s.mode !== 'play') return;
+
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); beep(330, 0.03); }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); beep(330, 0.03); }
+    if (b.y < 14 + b.r) { b.y = 14 + b.r; b.vy = Math.abs(b.vy); beep(330, 0.03); }
+
+    // Schlaeger: Abprallwinkel haengt vom Treffpunkt ab
+    if (b.vy > 0 && b.y + b.r >= p.y && b.y + b.r <= p.y + p.h + 6 && Math.abs(b.x - p.x) <= p.w / 2 + b.r) {
+      const speed = Math.hypot(b.vx, b.vy) * 1.01;
+      const rel = Math.max(-1, Math.min(1, (b.x - p.x) / (p.w / 2)));
+      const angle = (-90 + rel * 60) * Math.PI / 180;
+      b.vx = Math.cos(angle) * speed; b.vy = Math.sin(angle) * speed;
+      b.y = p.y - b.r;
+      beep(440, 0.04);
+    }
+
+    for (const brick of s.bricks) {
+      if (!brick.alive) continue;
+      const r = brickRect(brick);
+      const nx = Math.max(r.x, Math.min(b.x, r.x + r.w));
+      const ny = Math.max(r.y, Math.min(b.y, r.y + r.h));
+      const dx = b.x - nx, dy = b.y - ny;
+      if (dx * dx + dy * dy > b.r * b.r) continue;
+      brick.alive = false;
+      s.score += 10 * (ROWS - brick.r);
+      if (Math.abs(dx) > Math.abs(dy)) b.vx = Math.sign(dx || b.vx) * Math.abs(b.vx);
+      else b.vy = Math.sign(dy || -b.vy) * Math.abs(b.vy);
+      beep(520 + 60 * (ROWS - brick.r), 0.05);
+      break;
+    }
+
+    if (s.bricks.every((k) => !k.alive)) {
+      s.level++;
+      beep(880, 0.25, 'triangle');
+      if (s.level > 5) { s.mode = 'won'; saveBest(); } else newLevel();
+    }
+    if (b.y > H + 10) {
+      s.lives--;
+      beep(110, 0.3, 'sawtooth');
+      if (s.lives <= 0) { s.mode = 'over'; saveBest(); } else serve();
+    }
+  }
+
+  function saveBest() {
+    if (s.score > s.best) {
+      s.best = s.score;
+      try { localStorage.setItem('ziegelbrecher.best', String(s.best)); } catch (e) { /* egal */ }
+    }
+  }
+
+  // ---------------------------------------------------------- Zeichnen ---
+  function text(str, x, y, size = 8, color = '#f3e6c8', align = 'center') {
+    ctx.font = `bold ${size}px monospace`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color; ctx.fillText(str, x, y);
+  }
+
+  function draw() {
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#2a1e17'; ctx.fillRect(0, 0, W, 13);
+    text('PUNKTE ' + s.score, 4, 7, 8, '#f3e6c8', 'left');
+    text('BEST ' + s.best, W / 2, 7, 8, '#a89878');
+    text('♥'.repeat(Math.max(0, s.lives)), W - 4, 7, 9, '#e0673f', 'right');
+    for (const brick of s.bricks) {
+      if (!brick.alive) continue;
+      const r = brickRect(brick);
+      ctx.fillStyle = COLORS[brick.r % COLORS.length];
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(r.x, r.y + r.h - 2, r.w, 2);
+    }
+    const p = s.paddle, b = s.ball;
+    ctx.fillStyle = '#f3e6c8'; ctx.fillRect(Math.round(p.x - p.w / 2), p.y, p.w, p.h);
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    const cx = W / 2, cy = H / 2 + 20;
+    if (s.mode === 'title') { text('ZIEGELBRECHER', cx, cy - 14, 16, '#e0673f'); text('A = Start', cx, cy + 8); }
+    if (s.mode === 'serve') text('A = Ball starten', cx, cy + 8);
+    if (s.mode === 'pause') text('PAUSE', cx, cy, 16, '#ffc940');
+    if (s.mode === 'over') { text('SPIEL VORBEI', cx, cy - 14, 16, '#e0673f'); text('A = noch einmal', cx, cy + 8); }
+    if (s.mode === 'won') { text('GESCHAFFT!', cx, cy - 14, 16, '#7fc97a'); text('A = noch einmal', cx, cy + 8); }
+  }
+
+  // --------------------------------------------------------- Hauptschleife ---
+  let last = performance.now(), acc = 0;
+  const STEP = 1 / 120;
+  function frame(now) {
+    acc += Math.min(0.1, (now - last) / 1000); last = now;
+    while (acc >= STEP) { step(STEP); acc -= STEP; }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  resize();
+  s.paddle.x = W / 2;
+  window.__zz = s;                 // fuer automatische Tests
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "title": "Tasten- und Soundtest",
+  "description": "Prüft alle Tasten, Kombinationen und den Lautsprecher.",
+  "type": "tool",
+  "entry": "index.html",
+  "controls": "Alle Tasten drücken · A+B gleichzeitig = Testton",
+  "order": 90
+}

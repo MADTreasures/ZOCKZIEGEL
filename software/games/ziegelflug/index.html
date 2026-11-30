@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ziegelflug</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0a; cursor: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hud, #msg { position: fixed; left: 0; right: 0; margin: 0; text-align: center; color: #f3e6c8;
+    font: bold clamp(10px, 4vmin, 22px)/1.3 "DejaVu Sans Mono", monospace; text-shadow: 0 0 4px #000, 0 2px 0 #000; }
+  #hud { top: .3em; display: flex; justify-content: space-between; padding: 0 .6em; }
+  #msg { top: 34%; font-size: clamp(14px, 6.5vmin, 36px); white-space: pre-line; }
+  #msg small { display: block; font-size: 55%; font-weight: normal; margin-top: .6em; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<p id="hud"><span id="score"></span><span id="fps"></span><span id="best"></span></p>
+<p id="msg"></p>
+<script type="module">
+/* Ziegelflug – einfaches 3D-Beispielspiel fuer den ZOCKZIEGEL.
+
+   Dieses Spiel ist zugleich die REFERENZ fuer "einfache 3D-Spiele":
+     - three.js r162 (letzte Version mit WebGL-1-Unterstuetzung), lokal gespeichert
+     - WebGL 1, kein Antialiasing, Pixelverhaeltnis 1
+     - rund 4 000 bis 5 000 Dreiecke im Bild, hoechstens etwa 20 Zeichenaufrufe
+     - MeshLambertMaterial (Licht pro Eckpunkt), 1 gerichtetes Licht + Umgebungslicht
+     - keine Texturen, keine Schatten, kein Nachbearbeiten, linearer Nebel
+   Ziel auf dem Geraet: im Mittel >= 30 Bilder/s.
+
+   Tasten: Steuerkreuz = Spur wechseln (3 x 3 Spuren), A/Leertaste = Start,
+           START/Enter = Pause, Y (Taste C) = Bildraten-Anzeige.
+   Messlauf: index.html?bench=1&seconds=60  (Autopilot, Ergebnis in der Konsole) */
+import * as THREE from './three.module.min.js';
+
+const params = new URLSearchParams(location.search);
+const BENCH = params.get('bench') === '1';
+const BENCH_SECONDS = Math.max(5, Number(params.get('seconds')) || 60);
+const $ = (id) => document.getElementById(id);
+const canvas = $('c');
+
+// WebGL 1 ausdruecklich anfordern – so verhaelt sich der PC-Test wie der Raspberry Pi Zero 2 W.
+const glAttrs = { antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' };
+const context = canvas.getContext('webgl', glAttrs);
+if (!context) {
+  $('msg').textContent = 'WebGL ist nicht verfügbar.';
+  throw new Error('kein WebGL');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, precision: 'mediump' });
+renderer.setPixelRatio(1);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x120d0a);
+scene.fog = new THREE.Fog(0x120d0a, 30, 95);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 120);
+camera.position.set(0, 0.6, 7);
+scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+const sun = new THREE.DirectionalLight(0xfff0d0, 2.2);
+sun.position.set(0.4, 1, 0.6);
+scene.add(sun);
+
+const LANE = 2.6;                      // Abstand der 3 x 3 Spuren
+const HALF = LANE * 1.5;               // halbe Tunnelbreite/-hoehe
+const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+
+/** Fuegt mehrere Quader zu EINER Geometrie zusammen (ein Zeichenaufruf). */
+function mergeBoxes(boxes) {
+  const pos = [], nor = [], col = [], idx = [];
+  const color = new THREE.Color();
+  for (const b of boxes) {
+    const g = new THREE.BoxGeometry(b.w, b.h, b.d);
+    const base = pos.length / 3;
+    const p = g.attributes.position.array, n = g.attributes.normal.array;
+    color.set(b.color);
+    for (let i = 0; i < p.length; i += 3) {
+      pos.push(p[i] + b.x, p[i + 1] + b.y, p[i + 2] + b.z);
+      nor.push(n[i], n[i + 1], n[i + 2]);
+      col.push(color.r, color.g, color.b);
+    }
+    for (const i of g.index.array) idx.push(base + i);
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);                   // < 65 536 Eckpunkte -> 16-Bit-Indizes (WebGL 1 ohne Erweiterung)
+  return geo;
+}
+
+const BRICKS = [0xb5482f, 0xa63f2a, 0xc4573a, 0x9c3a26];
+const rnd = (() => { let s = 12345; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+
+// Tunnelabschnitt: Boden und Seitenwaende aus versetzten Ziegeln (104 Quader = 1 248 Dreiecke).
+const SEG_LEN = 48;
+function tunnelSegment() {
+  const boxes = [];
+  const bl = 6, rows = 5, bh = 2 * HALF / rows;
+  for (let z = 0; z < SEG_LEN / bl; z++) {
+    for (let k = 0; k < rows; k++) {
+      const y = -HALF + bh / 2 + k * bh;
+      const shift = (k % 2) * bl / 2;
+      for (const side of [-1, 1]) {
+        boxes.push({ x: side * (HALF + 0.5), y, z: -z * bl - shift, w: 1, h: bh - 0.08, d: bl - 0.1, color: BRICKS[Math.floor(rnd() * 4)] });
+      }
+    }
+    for (let k = 0; k < 3; k++) {
+      boxes.push({ x: (k - 1) * LANE, y: -HALF - 0.5, z: -z * bl - (k % 2) * bl / 2, w: LANE - 0.1, h: 1, d: bl - 0.1, color: k === 1 ? 0x4a3a30 : 0x3a2c24 });
+    }
+  }
+  return boxes;
+}
+const segGeo = mergeBoxes(tunnelSegment());
+const segments = [0, 1, 2].map((i) => {
+  const m = new THREE.Mesh(segGeo, material);
+  m.position.z = -i * SEG_LEN;
+  scene.add(m);
+  return m;
+});
+
+// Ziegelwand mit einer Luecke: 8 Ziegel -> 96 Dreiecke, ein Zeichenaufruf.
+function wallGeometry(gapX, gapY) {
+  const boxes = [];
+  for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) {
+    if (gx === gapX && gy === gapY) continue;
+    boxes.push({ x: gx * LANE, y: gy * LANE, z: 0, w: LANE - 0.12, h: LANE - 0.12, d: 0.9, color: BRICKS[(gx + gy * 3 + 8) % 4] });
+  }
+  return mergeBoxes(boxes);
+}
+const wallGeos = [];
+for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) wallGeos.push({ gx, gy, geo: wallGeometry(gx, gy) });
+
+const WALL_GAP = 16, WALL_COUNT = 7;
+const walls = [];
+for (let i = 0; i < WALL_COUNT; i++) {
+  const m = new THREE.Mesh(wallGeos[0].geo, material);
+  scene.add(m);
+  walls.push({ mesh: m, gx: 0, gy: 0, passed: false });
+}
+
+// Spielfigur: kleiner "Flugziegel"
+const ship = new THREE.Mesh(mergeBoxes([
+  { x: 0, y: 0, z: 0, w: 1.1, h: 0.45, d: 1.6, color: 0xf3e6c8 },
+  { x: 0, y: 0.32, z: 0.25, w: 0.5, h: 0.25, d: 0.7, color: 0x5aa9d6 },
+  { x: -0.85, y: 0, z: 0.3, w: 0.6, h: 0.12, d: 0.8, color: 0xe0673f },
+  { x: 0.85, y: 0, z: 0.3, w: 0.6, h: 0.12, d: 0.8, color: 0xe0673f },
+]), material);
+scene.add(ship);
+
+// --------------------------------------------------------------- Zustand ---
+const s = { mode: 'title', score: 0, best: 0, speed: 16, lx: 0, ly: 0, dist: 0, showFps: BENCH };
+try { s.best = Number(localStorage.getItem('ziegelflug.best')) || 0; } catch (e) { /* egal */ }
+
+function placeWall(w, z) {
+  const pick = wallGeos[Math.floor(Math.random() * wallGeos.length)];
+  w.mesh.geometry = pick.geo; w.gx = pick.gx; w.gy = pick.gy;
+  w.mesh.position.set(0, 0, z); w.passed = false;
+}
+function reset() {
+  s.score = 0; s.speed = 16; s.lx = 0; s.ly = 0; s.dist = 0;
+  ship.position.set(0, 0, 0);
+  walls.forEach((w, i) => placeWall(w, -60 - i * WALL_GAP));
+}
+function start() { reset(); s.mode = 'play'; beep(660, 0.08); }
+
+let audio = null;
+function beep(freq, dur, type = 'square') {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) { /* kein Ton */ }
+}
+
+addEventListener('keydown', (ev) => {
+  if (ev.repeat) return;
+  const c = ev.code;
+  if (c === 'KeyC') s.showFps = !s.showFps;
+  else if (c === 'Enter') {
+    if (s.mode === 'play') s.mode = 'pause'; else if (s.mode === 'pause') s.mode = 'play'; else start();
+  } else if (c === 'Space') { if (s.mode !== 'play' && s.mode !== 'pause') start(); }
+  else if (s.mode === 'play') {
+    if (c === 'ArrowLeft') s.lx = Math.max(-1, s.lx - 1);
+    else if (c === 'ArrowRight') s.lx = Math.min(1, s.lx + 1);
+    else if (c === 'ArrowUp') s.ly = Math.min(1, s.ly + 1);
+    else if (c === 'ArrowDown') s.ly = Math.max(-1, s.ly - 1);
+    else return;
+  } else return;
+  ev.preventDefault();
+});
+addEventListener('blur', () => { if (s.mode === 'play' && !BENCH) s.mode = 'pause'; });
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 78 : 62;     // Hochformat: weiterer Blickwinkel
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// ------------------------------------------------------------ Simulation ---
+function update(dt) {
+  if (s.mode !== 'play') return;
+  const move = s.speed * dt;
+  s.dist += move;
+  s.speed = Math.min(34, s.speed + dt * 0.25);
+  for (const seg of segments) {
+    seg.position.z += move;
+    if (seg.position.z > SEG_LEN + 10) seg.position.z -= SEG_LEN * segments.length;
+  }
+  let far = 0;
+  for (const w of walls) far = Math.min(far, w.mesh.position.z);
+  let next = null;
+  for (const w of walls) {
+    w.mesh.position.z += move;
+    if (!w.passed && (!next || w.mesh.position.z > next.mesh.position.z)) next = w;
+    if (!w.passed && w.mesh.position.z >= -0.4) {
+      w.passed = true;
+      const hit = Math.round(ship.position.x / LANE) !== w.gx || Math.round(ship.position.y / LANE) !== w.gy;
+      if (hit && !BENCH) {
+        s.mode = 'over';
+        beep(110, 0.4, 'sawtooth');
+        if (s.score > s.best) { s.best = s.score; try { localStorage.setItem('ziegelflug.best', String(s.best)); } catch (e) { /* egal */ } }
+      } else { s.score++; beep(520 + (s.score % 8) * 40, 0.05); }
+    }
+    if (w.mesh.position.z > 9) { placeWall(w, far - WALL_GAP); far -= WALL_GAP; }
+  }
+  if (BENCH && next) { s.lx = next.gx; s.ly = next.gy; }      // Autopilot
+  const k = Math.min(1, dt * 12);
+  ship.position.x += (s.lx * LANE - ship.position.x) * k;
+  ship.position.y += (s.ly * LANE - ship.position.y) * k;
+  ship.rotation.z = (s.lx * LANE - ship.position.x) * -0.25;
+  camera.position.x = ship.position.x * 0.55;
+  camera.position.y = ship.position.y * 0.55 + 0.6;
+}
+
+// ---------------------------------------------------------------- Anzeige ---
+const fps = { frames: 0, acc: 0, value: 0 };
+let bench = BENCH ? { start: 0, times: [] } : null;
+let lastHud = '';
+function hud() {
+  const info = renderer.info.render;
+  const text = [`Wände ${s.score}`, s.showFps ? `${fps.value.toFixed(0)} B/s · ${info.triangles} Dreiecke · ${info.calls} Aufrufe` : '', `Best ${s.best}`];
+  const key = text.join('|') + s.mode;
+  if (key === lastHud) return;
+  lastHud = key;
+  $('score').textContent = text[0]; $('fps').textContent = text[1]; $('best').textContent = text[2];
+  $('msg').innerHTML = {
+    title: 'ZIEGELFLUG<small>Steuerkreuz = lenken · A = Start</small>',
+    pause: 'PAUSE<small>START = weiter</small>',
+    over: `ZERSCHELLT<small>${s.score} Wände · A = noch einmal</small>`,
+    play: '',
+  }[s.mode];
+}
+
+function finishBench(now) {
+  const times = bench.times.slice().sort((a, b) => a - b);
+  const total = (now - bench.start) / 1000;
+  const worst = times.slice(Math.floor(times.length * 0.99));
+  const result = {
+    scene: 'ziegelflug', width: canvas.width, height: canvas.height, seconds: Math.round(total),
+    frames: times.length, avg_fps: Math.round(times.length / total * 10) / 10,
+    low1_fps: Math.round(10000 / (worst.reduce((a, b) => a + b, 0) / worst.length)) / 10,
+    max_frame_ms: Math.round(times[times.length - 1]),
+    triangles: renderer.info.render.triangles, draw_calls: renderer.info.render.calls,
+    webgl2: renderer.capabilities.isWebGL2, date: new Date().toISOString(),
+  };
+  try { localStorage.setItem('ziegelflug.bench', JSON.stringify(result)); } catch (e) { /* egal */ }
+  console.log('ZZ-BENCH ' + JSON.stringify(result));
+  window.__zz.result = result;
+  $('msg').innerHTML = `MESSUNG FERTIG<small>Mittel ${result.avg_fps} B/s · schlechtestes 1 % ${result.low1_fps} B/s<br>` +
+    `${result.triangles} Dreiecke · ${result.draw_calls} Aufrufe · ${result.width}×${result.height}</small>`;
+  bench = null;
+}
+
+let last = performance.now();
+function frame(now) {
+  const ms = now - last; last = now;
+  const dt = Math.min(0.1, ms / 1000);
+  fps.frames++; fps.acc += ms;
+  if (fps.acc >= 500) { fps.value = fps.frames * 1000 / fps.acc; fps.frames = 0; fps.acc = 0; }
+  update(dt);
+  renderer.render(scene, camera);
+  if (bench) {
+    if (!bench.start) bench.start = now; else bench.times.push(ms);
+    if (now - bench.start >= BENCH_SECONDS * 1000) finishBench(now);
+  }
+  if (!BENCH || bench) hud();
+  requestAnimationFrame(frame);
+}
+
+window.__zz = { state: s, renderer, fps, result: null };
+reset();
+if (BENCH) s.mode = 'play';
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
