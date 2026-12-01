@@ -62,6 +62,7 @@ Noch nicht beantwortet: Bauraum des Druckers, 33 mm Dicke – und die drei Frage
 | CAD-Quelle (OpenSCAD, parametrisch) | [`cad/zockziegel.scad`](cad/zockziegel.scad) |
 | Software für den Pi | [`software/`](software) |
 | Tastenfirmware für den Pico | [`software/pico/`](software/pico) |
+| 3D-Teileplaner (Tasten, Joystick, Display selbst platzieren) | [`werkzeuge/teileplaner/`](werkzeuge/teileplaner) |
 | Alles in einer Datei | [`zockziegel_v0.4.zip`](zockziegel_v0.4.zip) |
 | Vorheriger Stand mit Lochrasterplatine | [`zockziegel_v0.3.zip`](zockziegel_v0.3.zip) |
 

@@ -1,0 +1,1118 @@
+<title>ZOCKZIEGEL Teileplaner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Werkbank: Teileregal links, 3D-Arbeitsfläche in der Mitte, Prüfung/Stückliste/Entwürfe rechts. */
+:root {
+  --bg: #e9edef;        /* Werkstattwand, kühl */
+  --panel: #fbfcfc;
+  --panel-2: #f1f4f5;
+  --ink: #1b2226;
+  --muted: #5a666e;
+  --line: #d2d9dd;
+  --accent: #b24a36;    /* Ziegelrot aus dem Gehäuse */
+  --accent-ink: #ffffff;
+  --mortar: #8f8f86;
+  --ok: #2d7a4c;
+  --warn: #a86a12;
+  --bad: #b8322a;
+  --stage: #d9e0e3;
+  --focus: #1f6fd1;
+  --font-ui: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171a; --panel: #192024; --panel-2: #1f282d; --ink: #e5eaec; --muted: #93a1a9; --line: #2b353b;
+    --accent: #d0644d; --accent-ink: #ffffff; --mortar: #8a8a82; --ok: #4fae75; --warn: #d79b3c; --bad: #e0594f;
+    --stage: #0f1416; --focus: #6aa7ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171a; --panel: #192024; --panel-2: #1f282d; --ink: #e5eaec; --muted: #93a1a9; --line: #2b353b;
+  --accent: #d0644d; --accent-ink: #ffffff; --mortar: #8a8a82; --ok: #4fae75; --warn: #d79b3c; --bad: #e0594f;
+  --stage: #0f1416; --focus: #6aa7ff; color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.num, input[type="number"] { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr) 340px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "bar bar bar" "shelf stage side";
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+}
+.bar {
+  grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand b { font-weight: 800; letter-spacing: .06em; font-size: 15px; }
+.brand b span { color: var(--accent); }
+.brand small { color: var(--muted); font-size: 12px; }
+.dims { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dims label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.dims input { width: 62px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); }
+.bar .spacer { flex: 1 1 auto; }
+.btn { border: 1px solid var(--line); background: var(--panel-2); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 3px 8px; font-size: 12px; }
+.btn.danger { color: var(--bad); }
+.btn[disabled] { opacity: .5; cursor: default; }
+
+/* Teileregal */
+#shelf { grid-area: shelf; overflow: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 12px 12px 24px; }
+#shelf h2, #side h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 16px 2px 8px; }
+#shelf h2:first-child { margin-top: 2px; }
+.part-card { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); margin-bottom: 6px; cursor: pointer; }
+.part-card:hover { border-color: var(--accent); }
+.part-card .nm { font-weight: 600; line-height: 1.25; min-width: 0; }
+.part-card .sz { grid-column: 1 / 2; font-family: var(--font-num); font-size: 11.5px; color: var(--muted); }
+.part-card .pr { grid-column: 2; grid-row: 1 / 3; align-self: center; text-align: right; font-family: var(--font-num); font-size: 12px; }
+.part-card .add { color: var(--accent); font-weight: 800; font-size: 18px; line-height: 1; display: block; margin-bottom: 4px; }
+.tag { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 99px; border: 1px solid currentColor; letter-spacing: .03em; }
+.tag.F { color: var(--ok); }
+.tag.S, .tag.A { color: var(--warn); }
+.tag.X { color: var(--muted); }
+
+/* Bühne */
+#stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; background: var(--stage); overflow: hidden; }
+#cv { display: block; width: 100%; height: 100%; touch-action: none; }
+.ov { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; }
+.ov.tl { top: 10px; left: 10px; }
+.ov.tr { top: 10px; right: 10px; justify-content: flex-end; }
+.ov.bl { left: 10px; bottom: 10px; right: 10px; pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 5px 9px; cursor: pointer; font-size: 12.5px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.status { display: inline-flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 5px 11px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.status.bad .dot { background: var(--bad); }
+.status.warn .dot { background: var(--warn); }
+.hint { font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--panel) 82%, transparent); border-radius: var(--radius); padding: 5px 9px; }
+.readout { font-family: var(--font-num); font-size: 12px; background: var(--ink); color: var(--panel); border-radius: var(--radius); padding: 4px 8px; }
+
+/* Seitenleiste */
+#side { grid-area: side; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--line); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 10px 4px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs .cnt { font-family: var(--font-num); font-weight: 500; }
+.pane { overflow: auto; padding: 12px 14px 24px; min-height: 0; flex: 1; }
+.empty { color: var(--muted); line-height: 1.5; }
+.insp-title { font-size: 16px; font-weight: 800; line-height: 1.25; margin: 2px 0 2px; text-wrap: balance; }
+.insp-sub { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.note { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 8px 0; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin: 10px 0; }
+.fields label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); min-width: 0; }
+.fields label.wide { grid-column: 1 / -1; }
+.fields input, .fields select { width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); text-transform: none; letter-spacing: 0; font-size: 13px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12.5px; margin: 8px 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-family: var(--font-num); text-align: right; }
+.checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.checks li { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: var(--radius); padding: 7px 9px; font-size: 13px; line-height: 1.4; background: var(--panel-2); cursor: pointer; }
+.checks li.bad { border-left-color: var(--bad); }
+.checks li.warn { border-left-color: var(--warn); }
+.checks li small { display: block; color: var(--muted); font-size: 11.5px; }
+table.bom { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.bom th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 4px 4px; border-bottom: 1px solid var(--line); }
+table.bom td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.bom td.n { font-family: var(--font-num); text-align: right; white-space: nowrap; }
+table.bom tfoot td { font-weight: 700; border-bottom: 0; }
+.bomwrap { overflow-x: auto; }
+.drafts { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.drafts li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 9px; background: var(--panel-2); }
+.drafts li small { color: var(--muted); font-family: var(--font-num); font-size: 11px; }
+.msg { font-size: 12.5px; color: var(--muted); margin: 6px 0; min-height: 1.2em; }
+.msg.err { color: var(--bad); }
+a { color: var(--accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 1100px) {
+  #app { grid-template-columns: 250px minmax(0, 1fr) 300px; }
+}
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  #app { height: auto; display: flex; flex-direction: column; padding-left: 0; padding-right: 0; }
+  #stage { height: 62vh; min-height: 340px; order: 1; }
+  .bar { order: 0; }
+  #side { order: 2; border-left: 0; border-top: 1px solid var(--line); }
+  #shelf { order: 3; border-right: 0; border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .pane { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .ov.bl .hint { display: none; }
+  .ov.tr { top: 46px; left: 10px; right: auto; justify-content: flex-start; }
+}
+</style>
+
+<div id="app">
+  <header class="bar">
+    <div class="brand"><b>ZOCK<span>ZIEGEL</span></b><small>Teileplaner · Masse in mm</small></div>
+    <div class="dims" aria-label="Gehäuse">
+      <label for="cw">Breite <input id="cw" type="number" min="40" max="300" step="0.5"></label>
+      <label for="ch">Höhe <input id="ch" type="number" min="40" max="300" step="0.5"></label>
+      <label for="ct">Dicke <input id="ct" type="number" min="10" max="80" step="0.5"></label>
+      <label for="cwall">Wand <input id="cwall" type="number" min="1" max="5" step="0.1"></label>
+    </div>
+    <div class="spacer"></div>
+    <label class="dims" for="grid"><span style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Raster</span>
+      <select id="grid" class="btn small"><option value="0.1">0,1</option><option value="0.5" selected>0,5</option><option value="1">1</option><option value="2.5">2,5</option></select></label>
+    <button class="btn" id="bExample" type="button">Beispiel laden</button>
+    <button class="btn" id="bClear" type="button">Leeren</button>
+  </header>
+
+  <aside id="shelf" aria-label="Teile"></aside>
+
+  <main id="stage">
+    <canvas id="cv" tabindex="0" aria-label="3D-Ansicht des Geräts. Teile anklicken und ziehen."></canvas>
+    <div class="ov tl">
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button type="button" data-view="front">Vorne</button><button type="button" data-view="back">Hinten</button><button type="button" data-view="left">Links</button><button type="button" data-view="right">Rechts</button><button type="button" data-view="top">Oben</button><button type="button" data-view="iso">Schräg</button>
+      </div>
+    </div>
+    <div class="ov tr">
+      <div class="seg" role="group" aria-label="Gehäuse anzeigen">
+        <button type="button" data-case="solid">Gehäuse</button><button type="button" data-case="glass">Durchsicht</button><button type="button" data-case="off">Aus</button>
+      </div>
+      <button class="status" id="status" type="button"><span class="dot"></span><span id="statusTxt">–</span></button>
+    </div>
+    <div class="ov bl">
+      <span class="hint">Teil ziehen: verschieben (springt auf die Fläche unter dem Zeiger) · leere Fläche ziehen: drehen · Rad: zoomen · Pfeiltasten, R / Q / E, Entf</span>
+      <span class="readout" id="readout" hidden></span>
+    </div>
+  </main>
+
+  <aside id="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" type="button" data-tab="sel" aria-selected="true">Auswahl</button>
+      <button role="tab" type="button" data-tab="chk">Prüfung <span class="cnt" id="chkCnt"></span></button>
+      <button role="tab" type="button" data-tab="bom">Liste</button>
+      <button role="tab" type="button" data-tab="drf">Entwürfe</button>
+    </div>
+    <section class="pane" id="p-sel" role="tabpanel"></section>
+    <section class="pane" id="p-chk" role="tabpanel" hidden></section>
+    <section class="pane" id="p-bom" role="tabpanel" hidden></section>
+    <section class="pane" id="p-drf" role="tabpanel" hidden>
+      <h2 style="margin-top:2px">Im Konto speichern</h2>
+      <div class="row"><input id="dName" type="text" placeholder="Name des Entwurfs" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2)"><button class="btn primary" id="dSave" type="button">Speichern</button></div>
+      <p class="msg" id="dMsg"></p>
+      <ul class="drafts" id="dList"></ul>
+      <h2>Als Datei</h2>
+      <div class="row"><button class="btn" id="fSave" type="button">Als Datei sichern (.json)</button><button class="btn" id="fLoad" type="button">Datei öffnen</button><button class="btn" id="fCopy" type="button">Daten kopieren</button></div>
+      <input id="fInput" type="file" accept=".json,application/json" hidden>
+      <p class="msg" id="fMsg"></p>
+      <p class="note">Im Konto gespeicherte Entwürfe kann Claude später lesen – zum Beispiel: „Bau das Gehäuse und die Platine nach meinem Entwurf ‚Mini‘.“</p>
+    </section>
+  </aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OBB } from 'three/addons/math/OBB.js';
+
+// ===================================================================== Teile
+// Masse aus Herstellerunterlagen (Quelle je Teil). st: F = belegt, A = Annahme, S = Schätzung.
+// Koordinaten je Teil: x nach rechts, y nach oben, z aus dem Gehäuse heraus.
+// Bedienteile (mount "face"): z = 0 ist die Aussenfläche, negative z liegen innen.
+// Innenteile (mount "inside"): z = 0 ist die Unterseite des Teils.
+const COL = { pcbG: '#2a6b45', pcbB: '#2b4f86', blk: '#24272a', met: '#b9bec4', cap: '#d8d4c6', scr: '#0c1824', bat: '#c3c7cc', spk: '#3a3e42' };
+const PRICE_NOTE = 'Preis ohne Versand';
+
+const PARTS = {
+  dpi35: {
+    name: 'Waveshare 3.5inch DPI LCD', sku: 'SKU 19173 · 640 × 480 IPS', cat: 'Bildschirm', mount: 'face',
+    size: '77,0 × 64,9 × 7,6 (+14,1 Leiste)', url: 'https://www.waveshare.com/wiki/3.5inch_DPI_LCD',
+    prices: [{ txt: '42,90 €', val: 42.90, cur: 'EUR', pack: 1, where: 'Welectron', date: '30.11.2026', st: 'F' }],
+    note: 'Läuft nur am Raspberry Pi (Bildsignal über die Stiftleiste); belegt alle Pins ausser GPIO 19 und 26. Masse aus Zeichnung und 3D-Modell des Herstellers. Günstiger: 35,69 € bei Eckstein (ca. 3 Wochen).',
+    params: {},
+    prims(p, w) {
+      const pb = -(w + 7.6), gl = -(w + 6.0);
+      return [
+        { t: 'box', x: -0.055, y: 2.62, sx: 70.68, sy: 53.36, z0: -w, z1: 0.02, c: COL.scr, cut: 1, scr: 1, lbl: 'Bildfeld 70,7 × 53,4' },
+        { t: 'box', x: -0.055, y: 0.52, sx: 76.6, sy: 63.6, z0: gl, z1: -w, c: '#121417' },
+        { t: 'box', x: 0, y: 0, sx: 77.01, sy: 64.94, z0: pb, z1: gl, c: '#2b5d8a' },
+        { t: 'box', x: 0, y: 3, sx: 73.01, sy: 54.94, z0: pb - 2.31, z1: pb, c: '#34475a' },
+        { t: 'box', x: 6.115, y: -28.72, sx: 50.9, sy: 5.0, z0: pb - 14.1, z1: pb, c: COL.blk },
+        { t: 'cyl', x: -22.915, y: 20.187, r: 2.75, z0: pb - 4.0, z1: pb - 2.31, c: COL.met },
+        { t: 'cyl', x: 35.099, y: 20.187, r: 2.75, z0: pb - 4.0, z1: pb - 2.31, c: COL.met },
+      ];
+    },
+  },
+  tft20: {
+    name: 'Adafruit 2.0″ 320 × 240 IPS (ST7789)', sku: 'Art. 4311 · SPI', cat: 'Bildschirm', mount: 'face',
+    size: '59,2 × 35,5 × 3,7', url: 'https://www.adafruit.com/product/4311',
+    prices: [{ txt: '19.95 $', val: 19.95, cur: 'USD', pack: 1, where: 'Adafruit', date: '1.12.2026', st: 'F' }],
+    note: 'Modulmasse vom Hersteller. Das Bildfeld (40,6 × 30,5) ist aus der Diagonale 2,0″ bei 4:3 berechnet und mittig angenommen – vor dem Bau an der Maßzeichnung prüfen. SPI passt zu Pico 2, ESP32 und Raspberry Pi.',
+    params: {},
+    prims(p, w) {
+      return [
+        { t: 'box', x: 0, y: 0, sx: 40.64, sy: 30.48, z0: -w, z1: 0.02, c: COL.scr, cut: 1, scr: 1, assumed: 1 },
+        { t: 'box', x: 0, y: 0, sx: 59.2, sy: 35.5, z0: -(w + 3.7), z1: -w, c: '#1d2833' },
+      ];
+    },
+  },
+  joy5628: {
+    name: 'Mini-Analogstick (Joycon-Bauform)', sku: 'Adafruit 5628 · K-Silver JP19-012', cat: 'Steuerung', mount: 'face',
+    size: '16,2 × 17,2 · Kappe Ø 15 · 13,7 hoch', url: 'https://www.adafruit.com/product/5628',
+    prices: [{ txt: '4.50 $', val: 4.50, cur: 'USD', pack: 1, where: 'Adafruit', date: '1.12.2026', st: 'F' }],
+    note: 'Masse aus der Herstellerzeichnung: Gehäuse 16,2 × 17,2 × 5,2, Kappe Ø 15,0, Kappenoberkante 13,68 über der Platine, Kippwinkel 16°. Beim Kippen senkt sich der Kappenrand um rund 2,1 mm – so viel Luft unter der Kappe lassen. Braucht 2 Analogeingänge (Pico/ESP32 ja, Raspberry Pi nein). Stiel hier vereinfacht.',
+    params: { out: { label: 'Kappe über Gehäuse', def: 4.5, min: 0, max: 12, step: 0.1 } },
+    prims(p, w) {
+      const top = p.out, pcb = top - 13.68;
+      return [
+        { t: 'box', x: 0, y: 0, sx: 16.2, sy: 17.2, z0: pcb, z1: pcb + 5.2, c: COL.blk },
+        { t: 'cyl', x: 0, y: 0, r: 2.5, z0: pcb + 5.2, z1: top - 3, c: '#2f3236', cut: 1, simp: 1 },
+        { t: 'cyl', x: 0, y: 0, r: 7.5, z0: top - 3, z1: top, c: '#3a3d42', cut: 1, outside: 1 },
+      ];
+    },
+    pcbDepth(p) { return 13.68 - p.out; },
+  },
+  joy2765: {
+    name: 'Mini-Analogstick 2 Achsen', sku: 'Adafruit 2765', cat: 'Steuerung', mount: 'face',
+    size: '17,5 × 17,4 × 12,0 (Hülle)', url: 'https://www.adafruit.com/product/2765',
+    prices: [{ txt: '2.50 $', val: 2.50, cur: 'USD', pack: 1, where: 'Adafruit', date: '1.12.2026', st: 'F' }],
+    note: 'Bekannt ist nur das Hüllmass 17,5 × 17,4 × 12,0 mm (Hersteller). Wie weit Stiel und Kappe herausstehen und wie gross die Frontöffnung sein muss, am echten Teil messen. Hier als Hüllkörper gezeichnet.',
+    params: { out: { label: 'Oberkante über Gehäuse', def: 3, min: 0, max: 10, step: 0.1 } },
+    prims(p, w) {
+      const top = p.out, pcb = top - 12;
+      const mid = Math.min(-(w + 0.3), top - 0.1);
+      return [
+        { t: 'box', x: 0, y: 0, sx: 17.5, sy: 17.4, z0: pcb, z1: mid, c: COL.blk },
+        { t: 'box', x: 0, y: 0, sx: 17.5, sy: 17.4, z0: mid, z1: top, c: '#5b6066', cut: 1, env: 1 },
+      ];
+    },
+    pcbDepth(p) { return 12 - p.out; },
+  },
+  btn12: {
+    name: 'Taster 12 mm + runde Kappe', sku: 'Adafruit 1119 + 1009', cat: 'Tasten', mount: 'face',
+    size: '12 × 12 × 12 mit Kappe', url: 'https://www.adafruit.com/product/1009',
+    prices: [
+      { txt: '2.50 $ / 10 Taster', val: 2.50, cur: 'USD', pack: 10, where: 'Adafruit 1119', date: '1.12.2026', st: 'F' },
+      { txt: '5.95 $ / 15 Kappen', val: 5.95, cur: 'USD', pack: 15, where: 'Adafruit 1009', date: '1.12.2026', st: 'F' },
+    ],
+    note: 'Taster 12 × 12 mm, 6 mm hoch; mit aufgesteckter Kappe 12 × 12 × 12 mm (Hersteller). Der Kappendurchmesser ist nicht angegeben – hier als 12-mm-Hülle gezeichnet. Kappen in verschiedenen Farben.',
+    params: { out: { label: 'Kappe über Gehäuse', def: 2, min: 0, max: 8, step: 0.1 }, color: { label: 'Kappenfarbe', def: '#d8d4c6', type: 'color' } },
+    prims(p, w) {
+      const base = p.out - 12;
+      return [
+        { t: 'box', x: 0, y: 0, sx: 12, sy: 12, z0: base, z1: base + 6, c: COL.blk },
+        { t: 'cyl', x: 0, y: 0, r: 6, z0: base + 6, z1: p.out, c: p.color, cut: 1 },
+      ];
+    },
+    pcbDepth(p) { return 12 - p.out; },
+  },
+  btn6: {
+    name: 'Taster 6 × 6 mm, 5,0 hoch + gedruckte Kappe', sku: 'Omron B3F-1020 oder baugleich', cat: 'Tasten', mount: 'face',
+    size: 'Taster 6 × 6 × 5,0 · Kappe frei', url: 'https://www.adafruit.com/product/367',
+    prices: [{ txt: '0,09 € / Stück', val: 0.09, cur: 'EUR', pack: 1, where: 'BerryBase', date: '30.11.2026', st: 'F' }],
+    note: 'Kappe druckst du selbst (Form und Grösse frei). Aufbau wie im ZOCKZIEGEL: Wand, 0,3 mm Luft, 1,2 mm Kragen, Taster 5,0 mm, dann die Platine. Körperhöhe des Tasters (3,4 mm) angenommen.',
+    params: {
+      shape: { label: 'Kappenform', def: 'rund', type: 'select', opts: ['rund', 'eckig', 'länglich'] },
+      cw: { label: 'Kappe Breite', def: 9, min: 4, max: 20, step: 0.1 },
+      chh: { label: 'Kappe Höhe (länglich)', def: 4.5, min: 3, max: 20, step: 0.1 },
+      out: { label: 'Kappe über Gehäuse', def: 1.5, min: 0, max: 5, step: 0.1 },
+      color: { label: 'Kappenfarbe', def: '#d8d4c6', type: 'color' },
+    },
+    prims(p, w) {
+      const fl = -(w + 0.3), flb = fl - 1.2, pcb = flb - 5.0;
+      const cw = p.cw, ch = p.shape === 'länglich' ? p.chh : p.cw;
+      const cap = p.shape === 'rund'
+        ? { t: 'cyl', x: 0, y: 0, r: cw / 2, z0: fl, z1: p.out, c: p.color, cut: 1 }
+        : { t: 'box', x: 0, y: 0, sx: cw, sy: ch, z0: fl, z1: p.out, c: p.color, cut: 1 };
+      return [
+        { t: 'box', x: 0, y: 0, sx: 6, sy: 6, z0: pcb, z1: pcb + 3.4, c: COL.blk },
+        { t: 'cyl', x: 0, y: 0, r: 1.75, z0: pcb + 3.4, z1: flb, c: '#40444a' },
+        { t: 'box', x: 0, y: 0, sx: cw + 2.6, sy: ch + 2.6, z0: flb, z1: fl, c: p.color },
+        cap,
+      ];
+    },
+    pcbDepth(p, w) { return w + 0.3 + 1.2 + 5.0; },
+  },
+  slide: {
+    name: 'Schiebeschalter SS-12D00 G4', sku: 'Ein/Aus · Hebel 4 mm', cat: 'Tasten', mount: 'face',
+    size: '8,5 × 3,5 × 3,5 · Hebel 4', url: '',
+    prices: [{ txt: '0,30–0,70 €', val: 0.50, cur: 'EUR', pack: 1, where: 'Elektronikhandel', date: 'geschätzt', st: 'S' }],
+    note: 'Körper 8,5 × 3,5 × 3,5 mm, Raster 2,5 mm, Hebel 4 mm laut Händlerangabe; Querschnitt des Hebels (1,5 mm) und Schlitz (4,8 × 2,2) angenommen – am Datenblatt des Händlers prüfen.',
+    params: { out: { label: 'Hebel über Gehäuse', def: 0.5, min: -1, max: 3, step: 0.1 } },
+    prims(p, w) {
+      const lb = p.out - 4;
+      return [
+        { t: 'box', x: 0, y: 0, sx: 4.8, sy: 2.2, z0: -w, z1: 0.02, c: '#1e2124', cut: 1 },
+        { t: 'box', x: 0, y: 0, sx: 1.5, sy: 1.5, z0: lb, z1: p.out, c: '#d0d0cc', cut: 1 },
+        { t: 'box', x: 0, y: 0, sx: 8.5, sy: 3.5, z0: lb - 3.5, z1: lb, c: '#9aa0a6' },
+      ];
+    },
+  },
+  spk28: {
+    name: 'Lautsprecher Ø 28 mm, 8 Ω', sku: 'z. B. LD-SP-2808', cat: 'Ton', mount: 'face',
+    size: 'Ø 28 × 4,7', url: 'https://www.berrybase.de/',
+    prices: [{ txt: '2,40 €', val: 2.40, cur: 'EUR', pack: 1, where: 'BerryBase', date: '30.11.2026', st: 'F' }],
+    note: 'Sitzt innen an der Wand; das Gitter (Ø 22) ist eine eigene Konstruktion im Gehäuse.',
+    params: {},
+    prims(p, w) {
+      return [
+        { t: 'cyl', x: 0, y: 0, r: 11, z0: -w, z1: 0.02, c: '#202326', cut: 1, grille: 1 },
+        { t: 'cyl', x: 0, y: 0, r: 14, z0: -(w + 4.7), z1: -w, c: COL.spk },
+      ];
+    },
+  },
+  pi02w: {
+    name: 'Raspberry Pi Zero 2 W', sku: 'WH = mit Stiftleiste', cat: 'Rechner', mount: 'inside',
+    size: '65 × 30 × 1,5 (+ Bauteile)', url: 'https://www.berrybase.ch/',
+    prices: [{ txt: 'CHF 16.25', val: 16.25, cur: 'CHF', pack: 1, where: 'BerryBase.ch', date: 'Ende Nov. 2026', st: 'F' }],
+    note: '65 × 30 mm laut offizieller Zeichnung; Platinendicke 1,5 mm angenommen, Lage der Buchsen vereinfacht. Stiftleiste (WH) zeigt nach oben. Mit aufgelöteter Leiste: CHF 21.90 bei Pi-Shop.ch (zuletzt nicht an Lager).',
+    params: {},
+    prims() {
+      const t = 1.5;
+      return [
+        { t: 'box', x: 0, y: 0, sx: 65, sy: 30, z0: 0, z1: t, c: COL.pcbG },
+        { t: 'box', x: 0, y: -11.5, sx: 50.8, sy: 5.08, z0: t, z1: t + 2.54, c: COL.blk },
+        { t: 'box', x: 20.1, y: 11.55, sx: 11.2, sy: 8.1, z0: t, z1: t + 3.2, c: COL.met },
+        { t: 'box', x: -8.9, y: 12.8, sx: 8, sy: 6.8, z0: t, z1: t + 2.7, c: COL.met },
+        { t: 'box', x: -21.5, y: 12.8, sx: 8, sy: 6.8, z0: t, z1: t + 2.7, c: COL.met },
+        { t: 'box', x: 25.25, y: -1.9, sx: 14.5, sy: 12, z0: t, z1: t + 1.8, c: COL.met },
+        { t: 'box', x: -2.5, y: 2, sx: 16, sy: 16, z0: t, z1: t + 1.5, c: '#4a4f55' },
+      ];
+    },
+  },
+  pico: {
+    name: 'Raspberry Pi Pico', sku: 'SC0915 · auch Pico 2', cat: 'Rechner', mount: 'inside',
+    size: '51 × 21 × 1,0', url: 'https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf',
+    prices: [{ txt: 'ca. 4,50 €', val: 4.50, cur: 'EUR', pack: 1, where: 'Elektronikhandel', date: 'geschätzt', st: 'S' }],
+    note: 'Masse aus dem Pico-Datenblatt. Micro-USB-Buchse an der linken Schmalseite. Pico 2 hat laut Hersteller dieselbe Grösse (Annahme).',
+    params: {},
+    prims() {
+      return [
+        { t: 'box', x: 0, y: 0, sx: 51, sy: 21, z0: 0, z1: 1.0, c: COL.pcbG },
+        { t: 'box', x: -23.9, y: 0, sx: 5.8, sy: 8, z0: 1.0, z1: 3.8, c: COL.met },
+        { t: 'box', x: 0, y: 0, sx: 7, sy: 7, z0: 1.0, z1: 1.9, c: COL.blk },
+      ];
+    },
+  },
+  pbst: {
+    name: 'Adafruit PowerBoost 1000C', sku: 'Art. 2465 · Laden + 5 V', cat: 'Strom', mount: 'inside',
+    size: '36,1 × 22,9 (+ Bauteile)', url: 'https://www.adafruit.com/product/2465',
+    prices: [{ txt: '23,90 €', val: 23.90, cur: 'EUR', pack: 1, where: 'BerryBase (nicht lieferbar)', date: '30.11.2026', st: 'F' }],
+    note: 'Platinenmass aus der Eagle-Datei des Herstellers; Bauteilhöhe (6 mm inkl. Akkustecker) angenommen. Micro-USB-Ladebuchse an der linken Kante – dort braucht das Gehäuse eine Öffnung.',
+    params: {},
+    prims() {
+      return [
+        { t: 'box', x: 0, y: 0, sx: 36.07, sy: 22.86, z0: 0, z1: 1.6, c: COL.pcbB },
+        { t: 'box', x: 0.25, y: -1.25, sx: 33.57, sy: 19.36, z0: 1.6, z1: 7.6, c: '#3b4250', assumed: 1 },
+        { t: 'box', x: -15.435, y: 0, sx: 6, sy: 8, z0: 1.6, z1: 4.3, c: COL.met },
+      ];
+    },
+  },
+  lipo: {
+    name: 'LiPo-Akku 2500 mAh (LP785060)', sku: 'mit Schutzschaltung, JST-PH', cat: 'Strom', mount: 'inside',
+    size: '62,5 × 50,5 × 8,1 (max.)', url: 'https://www.berrybase.de/lp-785060-lithium-polymer-lipo-akku-3-7v-2500mah-mit-2-pin-jst-stecker',
+    prices: [{ txt: '7,70 €', val: 7.70, cur: 'EUR', pack: 1, where: 'BerryBase (nicht lieferbar)', date: '30.11.2026', st: 'F' }],
+    note: 'Höchstmasse laut Datenblatt PKCELL. Rundum etwas Luft lassen (Akkus dehnen sich).',
+    params: {},
+    prims() { return [{ t: 'box', x: 0, y: 0, sx: 62.5, sy: 50.5, z0: 0, z1: 8.1, c: COL.bat }]; },
+  },
+  pam: {
+    name: 'Adafruit PAM8302A Verstärker', sku: 'Art. 2130 · Mono 2,5 W', cat: 'Ton', mount: 'inside',
+    size: '24,1 × 15,2 × 2,0', url: 'https://www.adafruit.com/product/2130',
+    prices: [{ txt: '3,90 €', val: 3.90, cur: 'EUR', pack: 1, where: 'BerryBase', date: '30.11.2026', st: 'F' }],
+    note: 'Masse aus der Eagle-Datei; Dicke 2 mm laut Hersteller (ohne Stiftleiste und Schraubklemme).',
+    params: {},
+    prims() { return [{ t: 'box', x: 0, y: 0, sx: 24.13, sy: 15.24, z0: 0, z1: 2.0, c: COL.pcbB }]; },
+  },
+  board: {
+    name: 'Eigene Platine (Grösse frei)', sku: 'zweilagig, 1,6 mm', cat: 'Eigenbau', mount: 'inside',
+    size: 'frei', url: '',
+    prices: [],
+    note: 'Deine Trägerplatine für Taster, Joystick und Pico. Grösse frei wählbar; Fertigungspreis siehe Bauplan Kapitel 9 (nicht geprüft).',
+    params: { bw: { label: 'Breite', def: 70, min: 10, max: 200, step: 0.5 }, bh: { label: 'Höhe', def: 50, min: 10, max: 200, step: 0.5 } },
+    prims(p) { return [{ t: 'box', x: 0, y: 0, sx: p.bw, sy: p.bh, z0: 0, z1: 1.6, c: COL.pcbG, pcb: 1 }]; },
+  },
+};
+const CAT_ORDER = ['Bildschirm', 'Steuerung', 'Tasten', 'Rechner', 'Strom', 'Ton', 'Eigenbau'];
+const FACES = {
+  front:  { name: 'Vorne',  n: [0, 0, 1],  u: [1, 0, 0],  v: [0, 1, 0] },
+  back:   { name: 'Hinten', n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+  left:   { name: 'Links',  n: [-1, 0, 0], u: [0, 0, 1],  v: [0, 1, 0] },
+  right:  { name: 'Rechts', n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0] },
+  top:    { name: 'Oben',   n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, -1] },
+  bottom: { name: 'Unten',  n: [0, -1, 0], u: [-1, 0, 0], v: [0, 0, -1] },
+};
+
+// ===================================================================== Zustand
+const STORE_KEY = 'zz-teileplaner-v1';
+let S = { case: { w: 83, h: 157, t: 33, wall: 2.0, r: 2.5 }, parts: [] };
+let sel = null, caseMode = 'solid', grid = 0.5, lastChecks = [];
+const uid = () => 'p' + Math.random().toString(36).slice(2, 9);
+
+function faceExt(face) {
+  const c = S.case;
+  if (face === 'front' || face === 'back') return [c.w / 2, c.h / 2];
+  if (face === 'left' || face === 'right') return [c.t / 2, c.h / 2];
+  return [c.w / 2, c.t / 2];
+}
+function faceOrigin(face) {
+  const c = S.case, n = FACES[face].n;
+  return new THREE.Vector3(n[0] * c.w / 2, n[1] * c.h / 2, n[2] * c.t / 2);
+}
+function paramsOf(part) {
+  const def = PARTS[part.type].params, out = {};
+  for (const k in def) out[k] = (part.p && part.p[k] !== undefined) ? part.p[k] : def[k].def;
+  return out;
+}
+function localPrims(part) { return PARTS[part.type].prims(paramsOf(part), S.case.wall); }
+function localZRange(part) {
+  let lo = Infinity, hi = -Infinity;
+  for (const q of localPrims(part)) { lo = Math.min(lo, q.z0); hi = Math.max(hi, q.z1); }
+  return [lo, hi];
+}
+function matrixOf(part) {
+  const m = new THREE.Matrix4(), a = THREE.MathUtils.degToRad(part.rot || 0), ca = Math.cos(a), sa = Math.sin(a);
+  if (PARTS[part.type].mount === 'face') {
+    const F = FACES[part.face], U = new THREE.Vector3(...F.u), V = new THREE.Vector3(...F.v), N = new THREE.Vector3(...F.n);
+    const ux = U.clone().multiplyScalar(ca).addScaledVector(V, sa);
+    const vy = U.clone().multiplyScalar(-sa).addScaledVector(V, ca);
+    m.makeBasis(ux, vy, N);
+    m.setPosition(faceOrigin(part.face).addScaledVector(U, part.u).addScaledVector(V, part.v));
+  } else {
+    const flip = !!part.flip;
+    const X = new THREE.Vector3(ca, sa, 0), Y = new THREE.Vector3(-sa, ca, 0), Z = new THREE.Vector3(0, 0, 1);
+    if (flip) { Y.negate(); Z.negate(); }
+    m.makeBasis(X, Y, Z);
+    const [lo, hi] = localZRange(part);
+    const minZ = flip ? -hi : lo;
+    const backInner = -S.case.t / 2 + S.case.wall;
+    m.setPosition(part.x, part.y, backInner + (part.lift || 0) - minZ);
+  }
+  return m;
+}
+
+// ===================================================================== 3D
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 5000);
+const controls = new OrbitControls(camera, cv);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6f73, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(120, 180, 260); scene.add(sun);
+const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(-200, -60, -150); scene.add(rim);
+
+const caseGroup = new THREE.Group(), partsGroup = new THREE.Group(), helperGroup = new THREE.Group();
+scene.add(caseGroup, partsGroup, helperGroup);
+
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function applyTheme() { renderer.setClearColor(new THREE.Color(cssVar('--stage') || '#d9e0e3')); }
+
+function brickTexture(W, H) {
+  const k = 4, c = document.createElement('canvas');
+  c.width = Math.max(8, Math.round(W * k)); c.height = Math.max(8, Math.round(H * k));
+  const g = c.getContext('2d');
+  g.fillStyle = '#b24a36'; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < c.width * c.height / 18; i++) {           // raue Oberfläche
+    const x = Math.random() * c.width, y = Math.random() * c.height, l = Math.random();
+    g.fillStyle = l > .5 ? 'rgba(255,220,200,.07)' : 'rgba(60,10,0,.09)'; g.fillRect(x, y, 2, 2);
+  }
+  g.fillStyle = '#8f8f86';
+  const ch = 11.5, jw = 1.6, n = Math.floor(H / ch);           // Läuferverband wie im CAD
+  for (let kk = 1; kk <= n; kk++) g.fillRect(0, c.height - kk * ch * k - jw * k / 2, c.width, jw * k);
+  for (let kk = 0; kk <= n; kk++) {
+    const xs = kk % 2 === 0 ? [W / 2] : [W / 4, 3 * W / 4];
+    for (const x of xs) g.fillRect(x * k - jw * k / 2, c.height - (kk + 1) * ch * k, jw * k, ch * k);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.repeat.set(1 / W, 1 / H); t.offset.set(0.5, 0.5);
+  return t;
+}
+function screenTexture() {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 240); gr.addColorStop(0, '#1b3b5a'); gr.addColorStop(1, '#0a1622');
+  g.fillStyle = gr; g.fillRect(0, 0, 320, 240);
+  g.fillStyle = '#b24a36';
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 6; x++) g.fillRect(14 + x * 50 + (y % 2) * 25, 150 + y * 22, 44, 18);
+  g.fillStyle = '#e8e4d8'; g.font = 'bold 30px monospace'; g.textAlign = 'center'; g.fillText('ZOCKZIEGEL', 160, 90);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SCREEN_TEX = screenTexture();
+function grilleTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = '#2a2d30'; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#0d0f10';
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) g.fillRect(6 + x * 25 + (y % 2) * 12, 8 + y * 17, 18, 7);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const GRILLE_TEX = grilleTexture();
+
+let caseMeshes = [];
+function buildCase() {
+  caseGroup.clear(); caseMeshes = [];
+  const { w, h, t, r } = S.case;
+  const sh = new THREE.Shape(), x0 = -w / 2, y0 = -h / 2, rr = Math.min(r, w / 2 - 0.1, h / 2 - 0.1);
+  sh.moveTo(x0 + rr, y0); sh.lineTo(x0 + w - rr, y0); sh.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + rr);
+  sh.lineTo(x0 + w, y0 + h - rr); sh.quadraticCurveTo(x0 + w, y0 + h, x0 + w - rr, y0 + h);
+  sh.lineTo(x0 + rr, y0 + h); sh.quadraticCurveTo(x0, y0 + h, x0, y0 + h - rr);
+  sh.lineTo(x0, y0 + rr); sh.quadraticCurveTo(x0, y0, x0 + rr, y0);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 6 });
+  geo.translate(0, 0, -t / 2);
+  const glass = caseMode === 'glass';
+  const capMat = new THREE.MeshStandardMaterial({ map: brickTexture(w, h), roughness: .92, transparent: glass, opacity: glass ? .16 : 1, depthWrite: !glass, side: THREE.DoubleSide });
+  const sideMat = new THREE.MeshStandardMaterial({ color: '#a8432f', roughness: .9, transparent: glass, opacity: glass ? .16 : 1, depthWrite: !glass, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, [capMat, sideMat]);
+  mesh.visible = caseMode !== 'off';
+  mesh.userData.isCase = true;
+  caseGroup.add(mesh); caseMeshes.push(mesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: glass || caseMode === 'off' ? '#b24a36' : '#5e2418', transparent: true, opacity: caseMode === 'off' ? .45 : .8 }));
+  caseGroup.add(edges);
+}
+
+const partObjs = new Map();   // uid -> group
+function primMesh(q) {
+  let geo;
+  if (q.t === 'cyl') { geo = new THREE.CylinderGeometry(q.r, q.r, q.z1 - q.z0, 40); geo.rotateX(Math.PI / 2); }
+  else geo = new THREE.BoxGeometry(q.sx, q.sy, q.z1 - q.z0);
+  geo.translate(q.x, q.y, (q.z0 + q.z1) / 2);
+  let mat;
+  if (q.scr) mat = new THREE.MeshStandardMaterial({ map: SCREEN_TEX, emissive: '#ffffff', emissiveMap: SCREEN_TEX, emissiveIntensity: .55, roughness: .3 });
+  else if (q.grille) mat = new THREE.MeshStandardMaterial({ map: GRILLE_TEX, roughness: .8 });
+  else mat = new THREE.MeshStandardMaterial({ color: q.c, roughness: q.c === COL.met ? .35 : .62, metalness: q.c === COL.met || q.c === COL.bat ? .55 : 0.05, transparent: !!(q.env || q.pcb), opacity: q.env ? .55 : (q.pcb ? .92 : 1) });
+  const m = new THREE.Mesh(geo, mat);
+  m.userData.baseEmissive = mat.emissive ? mat.emissive.getHex() : 0;
+  return m;
+}
+function labelSprite(text) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d'); g.font = '600 38px Archivo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(20,24,27,.78)'; const tw = Math.min(124, g.measureText(text).width + 22);
+  g.beginPath(); g.roundRect(64 - tw / 2, 8, tw, 48, 14); g.fill();
+  g.fillStyle = '#fff'; g.fillText(text, 64, 33);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  s.scale.set(12, 6, 1); s.renderOrder = 10;
+  return s;
+}
+function buildPart(part) {
+  const old = partObjs.get(part.uid);
+  if (old) { partsGroup.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const g = new THREE.Group();
+  for (const q of localPrims(part)) { const m = primMesh(q); m.userData.uid = part.uid; g.add(m); }
+  g.matrixAutoUpdate = false; g.matrix.copy(matrixOf(part));
+  g.userData.uid = part.uid;
+  if (part.label) {
+    const s = labelSprite(part.label), [, hi] = localZRange(part);
+    s.position.set(0, 0, hi + 6); s.userData.uid = part.uid; g.add(s);
+  }
+  partsGroup.add(g); partObjs.set(part.uid, g);
+}
+function rebuildAll() {
+  buildCase();
+  for (const [, g] of partObjs) partsGroup.remove(g);
+  partObjs.clear();
+  for (const p of S.parts) buildPart(p);
+  refresh();
+}
+
+// Auswahlrahmen + Raster beim Ziehen
+const selBox = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color('#1f6fd1'));
+helperGroup.add(selBox);
+let gridLines = null;
+function showGrid(part) {
+  if (gridLines) { helperGroup.remove(gridLines); gridLines.geometry.dispose(); gridLines = null; }
+  if (!part) return;
+  const pts = [], step = 5;
+  if (PARTS[part.type].mount === 'face') {
+    const F = FACES[part.face], [eu, ev] = faceExt(part.face), O = faceOrigin(part.face);
+    const U = new THREE.Vector3(...F.u), V = new THREE.Vector3(...F.v), N = new THREE.Vector3(...F.n);
+    const P = (a, b) => O.clone().addScaledVector(U, a).addScaledVector(V, b).addScaledVector(N, 0.15);
+    for (let a = -eu + ((eu % step) || 0); a <= eu; a += step) pts.push(P(a, -ev), P(a, ev));
+    for (let b = -ev + ((ev % step) || 0); b <= ev; b += step) pts.push(P(-eu, b), P(eu, b));
+  } else {
+    const c = S.case, z = matrixOf(part).elements[14];
+    for (let a = -c.w / 2; a <= c.w / 2; a += step) pts.push(new THREE.Vector3(a, -c.h / 2, z), new THREE.Vector3(a, c.h / 2, z));
+    for (let b = -c.h / 2; b <= c.h / 2; b += step) pts.push(new THREE.Vector3(-c.w / 2, b, z), new THREE.Vector3(c.w / 2, b, z));
+  }
+  gridLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#1f6fd1', transparent: true, opacity: .22, depthTest: false }));
+  helperGroup.add(gridLines);
+}
+
+function resize() {
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(10, r.width), h = Math.max(10, r.height);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(cv);
+function setView(v) {
+  const c = S.case, d = Math.max(c.w, c.h) * 2.6;
+  const dirs = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0.0001], iso: [0.55, 0.3, 0.78] };
+  const dv = new THREE.Vector3(...(dirs[v] || dirs.iso)).normalize();
+  controls.target.set(0, 0, 0); camera.position.copy(dv.multiplyScalar(d));
+  camera.up.set(0, v === 'top' ? 0 : 1, v === 'top' ? -1 : 0);
+  controls.update();
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+}
+(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+
+// ===================================================================== Prüfung
+function worldBoxes(part) {
+  const M = matrixOf(part), R = new THREE.Matrix3().setFromMatrix4(M), out = [];
+  for (const q of localPrims(part)) {
+    const hx = q.t === 'cyl' ? q.r : q.sx / 2, hy = q.t === 'cyl' ? q.r : q.sy / 2, hz = (q.z1 - q.z0) / 2;
+    const c = new THREE.Vector3(q.x, q.y, (q.z0 + q.z1) / 2).applyMatrix4(M);
+    const corners = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1])
+      corners.push(new THREE.Vector3(q.x + sx * hx, q.y + sy * hy, (q.z0 + q.z1) / 2 + sz * hz).applyMatrix4(M));
+    out.push({ q, obb: new OBB(c, new THREE.Vector3(Math.max(.01, hx - .05), Math.max(.01, hy - .05), Math.max(.01, hz - .05)), R), corners });
+  }
+  return out;
+}
+function nameOf(p) { return (p.label ? p.label + ' · ' : '') + PARTS[p.type].name; }
+function runChecks() {
+  const res = [], c = S.case, wl = c.wall, eps = 0.05;
+  const boxes = S.parts.map(p => ({ p, b: worldBoxes(p) }));
+  const lim = [c.w / 2, c.h / 2, c.t / 2];
+  for (const { p, b } of boxes) {
+    let outsideBody = false, edge = false, inWall = false;
+    const face = PARTS[p.type].mount === 'face';
+    for (const { q, corners } of b) {
+      if (q.outside) continue;
+      for (const v of corners) {
+        const a = [Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)];
+        if (q.cut) {
+          // Durchbruch: muss innerhalb der Fläche bleiben, nicht in die Nachbarwände laufen
+          const F = FACES[p.face], ax = F.n.findIndex(x => x !== 0);
+          for (let i = 0; i < 3; i++) if (i !== ax && a[i] > lim[i] - wl + eps) edge = true;
+        } else {
+          for (let i = 0; i < 3; i++) if (a[i] > lim[i] - wl + eps) { if (a[i] > lim[i] - eps) outsideBody = true; else inWall = true; }
+        }
+      }
+    }
+    if (outsideBody) res.push({ sev: 'bad', txt: `${nameOf(p)} ragt aus dem Gehäuse.`, hint: 'Teil weiter nach innen schieben oder Gehäuse vergrössern.', uids: [p.uid] });
+    else if (inWall) res.push({ sev: 'bad', txt: `${nameOf(p)} steckt in einer Wand.`, hint: face ? 'Weniger Überstand einstellen oder Teil von der Kante wegschieben.' : 'Teil von der Wand wegschieben oder Höhe anpassen.', uids: [p.uid] });
+    if (edge) res.push({ sev: 'warn', txt: `${nameOf(p)}: Öffnung läuft in die Gehäusekante.`, hint: 'Von der Kante wegschieben (mindestens Wandstärke Abstand).', uids: [p.uid] });
+  }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    let hit = false;
+    for (const A of boxes[i].b) { for (const B of boxes[j].b) { if (A.obb.intersectsOBB(B.obb)) { hit = true; break; } } if (hit) break; }
+    if (hit) res.push({ sev: 'bad', txt: `${nameOf(boxes[i].p)} stösst an ${nameOf(boxes[j].p)}.`, hint: 'Eines der beiden Teile verschieben.', uids: [boxes[i].p.uid, boxes[j].p.uid] });
+  }
+  // gleiche Platinenebene für Bedienteile auf der Front?
+  const planes = S.parts.filter(p => p.face === 'front' && PARTS[p.type].pcbDepth).map(p => +PARTS[p.type].pcbDepth(paramsOf(p), wl).toFixed(1));
+  const uniq = [...new Set(planes)];
+  if (uniq.length > 1) res.push({ sev: 'info', txt: `Bedienteile vorne brauchen ${uniq.length} verschiedene Platinenebenen (${uniq.map(v => fmt(v)).join(' / ')} mm hinter der Front).`, hint: 'Für eine einzige Platine den Überstand der Kappen so wählen, dass die Werte gleich werden – oder Abstandshalter einplanen.', uids: [] });
+  return res;
+}
+
+// ===================================================================== Oberfläche
+const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const stTag = st => `<span class="tag ${st}">${st === 'F' ? 'belegt' : st === 'S' ? 'geschätzt' : st === 'A' ? 'Annahme' : '–'}</span>`;
+
+function renderShelf() {
+  const el = document.getElementById('shelf'); let h = '';
+  for (const cat of CAT_ORDER) {
+    const ids = Object.keys(PARTS).filter(k => PARTS[k].cat === cat); if (!ids.length) continue;
+    h += `<h2>${esc(cat)}</h2>`;
+    for (const id of ids) {
+      const P = PARTS[id], pr = P.prices[0];
+      h += `<div class="part-card" role="button" tabindex="0" data-add="${id}" aria-label="${esc(P.name)} hinzufügen">
+        <div class="nm">${esc(P.name)}</div>
+        <div class="pr"><span class="add" aria-hidden="true">+</span>${pr ? esc(pr.txt) : '–'}</div>
+        <div class="sz">${esc(P.size)}</div></div>`;
+    }
+  }
+  h += `<p class="note">Masse in Millimetern aus Herstellerunterlagen; Abweichungen sind beim Teil vermerkt. „Annahme“ und „geschätzt“ vor dem Bau prüfen.</p>`;
+  el.innerHTML = h;
+}
+function addPart(type) {
+  const P = PARTS[type];
+  const part = { uid: uid(), type, rot: 0, p: {}, label: '' };
+  if (P.mount === 'face') { part.face = 'front'; part.u = 0; part.v = -S.case.h / 4; }
+  else { part.x = 0; part.y = 0; part.lift = 0; part.flip = false; }
+  S.parts.push(part); buildPart(part); select(part.uid); refresh(); save();
+}
+document.getElementById('shelf').addEventListener('click', e => { const c = e.target.closest('[data-add]'); if (c) addPart(c.dataset.add); });
+document.getElementById('shelf').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.add) { e.preventDefault(); addPart(e.target.dataset.add); } });
+
+function select(id) { sel = id; refresh(); renderInspector(); }
+function getSel() { return S.parts.find(p => p.uid === sel) || null; }
+
+function depthInfo(part) {
+  // belegte Tiefe hinter der Front (für alle Teile, aus den Weltkoordinaten)
+  let lo = Infinity, hi = -Infinity; const T2 = S.case.t / 2;
+  for (const { q, corners } of worldBoxes(part)) { if (q.cut || q.outside) continue; for (const v of corners) { lo = Math.min(lo, T2 - v.z); hi = Math.max(hi, T2 - v.z); } }
+  return [lo, hi];
+}
+function renderInspector() {
+  const el = document.getElementById('p-sel'), p = getSel();
+  if (!p) {
+    el.innerHTML = `<p class="empty">Kein Teil ausgewählt. Klick links auf ein Teil, um es einzusetzen, oder klick im 3D-Bild auf ein Teil.</p>
+      <dl class="kv"><dt>Teile im Entwurf</dt><dd>${S.parts.length}</dd><dt>Gehäuse</dt><dd>${fmt(S.case.w)} × ${fmt(S.case.h)} × ${fmt(S.case.t)}</dd></dl>`;
+    return;
+  }
+  const P = PARTS[p.type], pr = paramsOf(p), face = P.mount === 'face';
+  let h = `<div class="insp-title">${esc(P.name)}</div><div class="insp-sub">${esc(P.sku)} · ${esc(P.size)}</div>`;
+  h += `<div class="fields">
+    <label class="wide" for="iLabel">Beschriftung<input id="iLabel" type="text" maxlength="8" value="${esc(p.label || '')}" placeholder="z. B. A, START"></label>`;
+  if (face) {
+    const [eu, ev] = faceExt(p.face);
+    h += `<label for="iFace">Fläche<select id="iFace">${Object.keys(FACES).map(f => `<option value="${f}"${f === p.face ? ' selected' : ''}>${FACES[f].name}</option>`).join('')}</select></label>
+      <label for="iRot">Drehung °<input id="iRot" type="number" step="1" value="${fmt(p.rot || 0, 1).replace(',', '.')}"></label>
+      <label for="iU">X vom linken Rand<input id="iU" type="number" step="${grid}" value="${(p.u + eu).toFixed(2)}"></label>
+      <label for="iV">Y vom unteren Rand<input id="iV" type="number" step="${grid}" value="${(p.v + ev).toFixed(2)}"></label>`;
+  } else {
+    h += `<label for="iX">X vom linken Rand<input id="iX" type="number" step="${grid}" value="${(p.x + S.case.w / 2).toFixed(2)}"></label>
+      <label for="iY">Y vom unteren Rand<input id="iY" type="number" step="${grid}" value="${(p.y + S.case.h / 2).toFixed(2)}"></label>
+      <label for="iLift">Abstand zur Rückwand<input id="iLift" type="number" step="0.1" value="${(p.lift || 0).toFixed(2)}"></label>
+      <label for="iRot">Drehung °<input id="iRot" type="number" step="1" value="${(p.rot || 0)}"></label>
+      <label class="wide" for="iFlip">Oberseite zeigt<select id="iFlip"><option value="0"${!p.flip ? ' selected' : ''}>nach vorn (zur Front)</option><option value="1"${p.flip ? ' selected' : ''}>nach hinten (zur Rückwand)</option></select></label>`;
+  }
+  for (const k in P.params) {
+    const d = P.params[k], v = pr[k];
+    if (d.type === 'select') h += `<label for="pp_${k}">${esc(d.label)}<select id="pp_${k}" data-pp="${k}">${d.opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+    else if (d.type === 'color') h += `<label for="pp_${k}">${esc(d.label)}<input id="pp_${k}" data-pp="${k}" type="color" value="${esc(v)}"></label>`;
+    else h += `<label for="pp_${k}">${esc(d.label)} (mm)<input id="pp_${k}" data-pp="${k}" type="number" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"></label>`;
+  }
+  h += `</div><div class="row">
+    <button class="btn small" type="button" data-act="r-15">−15°</button><button class="btn small" type="button" data-act="r15">+15°</button><button class="btn small" type="button" data-act="r90">+90°</button>
+    <button class="btn small" type="button" data-act="dup">Duplizieren</button><button class="btn small danger" type="button" data-act="del">Entfernen</button></div>`;
+  const [d0, d1] = depthInfo(p);
+  h += `<dl class="kv"><dt>Belegt hinter der Front</dt><dd>${fmt(d0)} – ${fmt(d1)} mm</dd>`;
+  if (P.pcbDepth) h += `<dt>Platinenebene</dt><dd>${fmt(P.pcbDepth(pr, S.case.wall))} mm hinter der Front</dd>`;
+  h += `<dt>Innenraum endet bei</dt><dd>${fmt(S.case.t - S.case.wall)} mm</dd></dl>`;
+  h += `<p class="note">${esc(P.note)}</p>`;
+  for (const q of P.prices) h += `<div class="kv" style="grid-template-columns:1fr auto"><span>${esc(q.where)} · ${esc(q.date)} ${stTag(q.st)}</span><span class="num">${esc(q.txt)}</span></div>`;
+  if (P.url) h += `<p class="note"><a href="${esc(P.url)}" target="_blank" rel="noopener">Produktseite / Unterlagen öffnen</a></p>`;
+  el.innerHTML = h;
+}
+document.getElementById('p-sel').addEventListener('change', onInsp);
+document.getElementById('p-sel').addEventListener('input', e => { if (e.target.id === 'iLabel') onInsp(e); });
+document.getElementById('p-sel').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return; const p = getSel(); if (!p) return;
+  const act = a.dataset.act;
+  if (act === 'del') return removeSel();
+  if (act === 'dup') return duplicate();
+  p.rot = ((p.rot || 0) + (act === 'r-15' ? -15 : act === 'r15' ? 15 : 90)) % 360;
+  changed(p, true);
+});
+function onInsp(e) {
+  const p = getSel(); if (!p) return; const t = e.target, v = parseFloat(t.value);
+  const face = PARTS[p.type].mount === 'face';
+  if (t.id === 'iLabel') { p.label = t.value.slice(0, 8); changed(p, false); return; }
+  if (t.id === 'iFace') { p.face = t.value; p.u = 0; p.v = 0; }
+  else if (t.id === 'iRot' && isFinite(v)) p.rot = v;
+  else if (t.id === 'iU' && isFinite(v)) p.u = v - faceExt(p.face)[0];
+  else if (t.id === 'iV' && isFinite(v)) p.v = v - faceExt(p.face)[1];
+  else if (t.id === 'iX' && isFinite(v)) p.x = v - S.case.w / 2;
+  else if (t.id === 'iY' && isFinite(v)) p.y = v - S.case.h / 2;
+  else if (t.id === 'iLift' && isFinite(v)) p.lift = v;
+  else if (t.id === 'iFlip') p.flip = t.value === '1';
+  else if (t.dataset.pp) { const d = PARTS[p.type].params[t.dataset.pp]; p.p[t.dataset.pp] = d.type ? t.value : (isFinite(v) ? v : d.def); }
+  if (face) clampFace(p);
+  changed(p, t.id === 'iFace' || t.id === 'iFlip' || !!t.dataset.pp);
+}
+function changed(p, reInspect) { buildPart(p); refresh(); if (reInspect) renderInspector(); else updateDepthOnly(); save(); }
+function updateDepthOnly() { /* Werte in der Anzeige aktualisieren ohne Fokusverlust */ const p = getSel(); if (!p) return; const dd = document.querySelector('#p-sel .kv dd'); if (dd) { const [a, b] = depthInfo(p); dd.textContent = `${fmt(a)} – ${fmt(b)} mm`; } }
+function clampFace(p) { const [eu, ev] = faceExt(p.face); p.u = Math.max(-eu, Math.min(eu, p.u)); p.v = Math.max(-ev, Math.min(ev, p.v)); }
+function removeSel() { const i = S.parts.findIndex(p => p.uid === sel); if (i < 0) return; const g = partObjs.get(sel); if (g) partsGroup.remove(g); partObjs.delete(sel); S.parts.splice(i, 1); sel = null; refresh(); renderInspector(); save(); }
+function duplicate() {
+  const p = getSel(); if (!p) return; const q = JSON.parse(JSON.stringify(p)); q.uid = uid();
+  if (PARTS[q.type].mount === 'face') { q.u += 12; clampFace(q); } else q.x += 12;
+  S.parts.push(q); buildPart(q); select(q.uid); save();
+}
+
+function refresh() {
+  lastChecks = runChecks();
+  const bad = new Set(lastChecks.filter(c => c.sev === 'bad').flatMap(c => c.uids));
+  for (const [id, g] of partObjs) g.traverse(o => { if (o.material && o.material.emissive && !o.material.emissiveMap) o.material.emissive.setHex(bad.has(id) ? 0x7a0d06 : o.userData.baseEmissive); });
+  const g = sel && partObjs.get(sel);
+  selBox.visible = !!g; if (g) selBox.box.setFromObject(g);
+  const nb = lastChecks.filter(c => c.sev === 'bad').length, nw = lastChecks.filter(c => c.sev === 'warn').length;
+  const st = document.getElementById('status');
+  st.className = 'status' + (nb ? ' bad' : nw ? ' warn' : '');
+  document.getElementById('statusTxt').textContent = nb + nw === 0 ? 'Alles passt' : [nb && `${nb} Problem${nb > 1 ? 'e' : ''}`, nw && `${nw} Hinweis${nw > 1 ? 'e' : ''}`].filter(Boolean).join(' · ');
+  document.getElementById('chkCnt').textContent = nb + nw ? `(${nb + nw})` : '';
+  renderChecks(); renderBom();
+}
+function renderChecks() {
+  const el = document.getElementById('p-chk');
+  const n = lastChecks.filter(c => c.sev !== 'info').length;
+  let h = `<p class="note">Rechnerische Prüfung mit vereinfachten Körpern (Quader und Zylinder nach den Massen der Teile): Teile dürfen sich nicht berühren, nicht aus dem Gehäuse ragen und nicht in einer Wand stecken. Kabel, Schrauben und Halterungen sind nicht erfasst. Eckenradius des Gehäuses wird nicht berücksichtigt.</p>`;
+  if (!n) h += `<ul class="checks"><li>Keine Kollision, kein Teil ausserhalb. <small>${S.parts.length} Teile geprüft.</small></li></ul>`;
+  h += '<ul class="checks">' + lastChecks.map((c, i) => `<li class="${c.sev === 'info' ? '' : c.sev}" data-ci="${i}" tabindex="0">${esc(c.txt)}<small>${esc(c.hint)}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+}
+document.getElementById('p-chk').addEventListener('click', e => { const li = e.target.closest('[data-ci]'); if (!li) return; const c = lastChecks[+li.dataset.ci]; if (c && c.uids[0]) { select(c.uids[0]); showTab('sel'); } });
+
+function renderBom() {
+  const el = document.getElementById('p-bom'), rows = new Map();
+  for (const p of S.parts) rows.set(p.type, (rows.get(p.type) || 0) + 1);
+  const sums = {}; let h = `<div class="bomwrap"><table class="bom"><thead><tr><th>Teil</th><th>Anz.</th><th>Kauf</th><th>Preis</th></tr></thead><tbody>`;
+  for (const [type, n] of rows) {
+    const P = PARTS[type];
+    if (!P.prices.length) { h += `<tr><td>${esc(P.name)}</td><td class="n">${n}</td><td>–</td><td class="n">–</td></tr>`; continue; }
+    P.prices.forEach((q, i) => {
+      const packs = Math.ceil(n / q.pack), cost = packs * q.val;
+      sums[q.cur] = (sums[q.cur] || 0) + cost; if (q.st !== 'F') sums[q.cur + '_est'] = true;
+      h += `<tr><td>${i === 0 ? esc(P.name) : ''}<br><small style="color:var(--muted)">${esc(q.where)} · ${esc(q.date)}</small> ${stTag(q.st)}</td><td class="n">${i === 0 ? n : ''}</td><td class="n">${q.pack > 1 ? `${packs} × ${q.pack}er` : `${packs}`}</td><td class="n">${fmt(cost, 2)} ${q.cur === 'EUR' ? '€' : q.cur === 'USD' ? '$' : 'CHF'}</td></tr>`;
+    });
+  }
+  h += `</tbody><tfoot>`;
+  for (const cur of ['EUR', 'USD', 'CHF']) if (sums[cur]) h += `<tr><td>Summe ${cur === 'EUR' ? 'Euro' : cur === 'USD' ? 'US-Dollar' : 'Franken'}${sums[cur + '_est'] ? ' (teilweise geschätzt)' : ''}</td><td></td><td></td><td class="n">${fmt(sums[cur], 2)}</td></tr>`;
+  h += `</tfoot></table></div><p class="note">${PRICE_NOTE}, ohne Zoll und Einfuhrabgaben; nur Teile in diesem Entwurf. Kleinteile (Schrauben, Litze, Filament, Speicherkarte) fehlen. Packungen werden aufgerundet. „belegt“ = am genannten Tag auf der Händlerseite gelesen.</p>`;
+  el.innerHTML = rows.size ? h : `<p class="empty">Noch keine Teile im Entwurf.</p>`;
+}
+
+function showTab(t) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  for (const id of ['sel', 'chk', 'bom', 'drf']) document.getElementById('p-' + id).hidden = id !== t;
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.getElementById('status').addEventListener('click', () => showTab('chk'));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => { caseMode = b.dataset.case; markCase(); buildCase(); }));
+function markCase() { document.querySelectorAll('[data-case]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === caseMode))); }
+document.getElementById('grid').addEventListener('change', e => { grid = parseFloat(e.target.value); renderInspector(); });
+
+for (const [id, key] of [['cw', 'w'], ['ch', 'h'], ['ct', 't'], ['cwall', 'wall']]) {
+  const el = document.getElementById(id);
+  el.addEventListener('change', () => { const v = parseFloat(el.value); if (isFinite(v) && v > 0) { S.case[key] = v; for (const p of S.parts) if (p.face) clampFace(p); rebuildAll(); renderInspector(); save(); } });
+}
+function syncCaseInputs() { document.getElementById('cw').value = S.case.w; document.getElementById('ch').value = S.case.h; document.getElementById('ct').value = S.case.t; document.getElementById('cwall').value = S.case.wall; }
+
+// ===================================================================== Ziehen
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null;
+const readout = document.getElementById('readout');
+function setNdc(e) { const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
+cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  setNdc(e);
+  const hits = ray.intersectObjects(partsGroup.children, true).filter(h => h.object.userData.uid);
+  if (!hits.length) { if (sel) { select(null); } return; }
+  const id = hits[0].object.userData.uid; select(id);
+  drag = { id, moved: false }; controls.enabled = false; cv.setPointerCapture(e.pointerId);
+  showGrid(getSel());
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return; const p = getSel(); if (!p) return; setNdc(e);
+  const snap = v => Math.round(v / grid) * grid;
+  if (PARTS[p.type].mount === 'face') {
+    const c = S.case, box = new THREE.Box3(new THREE.Vector3(-c.w / 2, -c.h / 2, -c.t / 2), new THREE.Vector3(c.w / 2, c.h / 2, c.t / 2));
+    let pt = ray.ray.intersectBox(box, new THREE.Vector3()), face = p.face;
+    if (pt) {
+      const d = { right: Math.abs(pt.x - c.w / 2), left: Math.abs(pt.x + c.w / 2), top: Math.abs(pt.y - c.h / 2), bottom: Math.abs(pt.y + c.h / 2), front: Math.abs(pt.z - c.t / 2), back: Math.abs(pt.z + c.t / 2) };
+      face = Object.keys(d).reduce((a, b) => d[a] <= d[b] ? a : b);
+    } else {
+      const F = FACES[p.face], pl = new THREE.Plane(new THREE.Vector3(...F.n), -faceOrigin(p.face).dot(new THREE.Vector3(...F.n)));
+      pt = ray.ray.intersectPlane(pl, new THREE.Vector3()); if (!pt) return;
+    }
+    const F = FACES[face], rel = pt.clone().sub(faceOrigin(face));
+    p.face = face; p.u = snap(rel.dot(new THREE.Vector3(...F.u))); p.v = snap(rel.dot(new THREE.Vector3(...F.v))); clampFace(p);
+    const [eu, ev] = faceExt(face);
+    readout.textContent = `${F.name} · X ${fmt(p.u + eu)} · Y ${fmt(p.v + ev)} mm`;
+  } else {
+    const z = matrixOf(p).elements[14], pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -z);
+    const pt = ray.ray.intersectPlane(pl, new THREE.Vector3()); if (!pt) return;
+    if (!drag.off) drag.off = [p.x - pt.x, p.y - pt.y];
+    p.x = snap(pt.x + drag.off[0]); p.y = snap(pt.y + drag.off[1]);
+    readout.textContent = `Innen · X ${fmt(p.x + S.case.w / 2)} · Y ${fmt(p.y + S.case.h / 2)} mm`;
+  }
+  readout.hidden = false; drag.moved = true;
+  const g = partObjs.get(p.uid); g.matrix.copy(matrixOf(p)); showGrid(p);
+  refresh();
+});
+function endDrag() { if (!drag) return; const moved = drag.moved; drag = null; controls.enabled = true; readout.hidden = true; showGrid(null); if (moved) { renderInspector(); save(); } }
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+  const p = getSel(); if (!p) return;
+  const st = e.shiftKey ? grid * 10 : grid; let used = true;
+  const face = PARTS[p.type].mount === 'face';
+  if (e.key === 'ArrowLeft') face ? p.u -= st : p.x -= st;
+  else if (e.key === 'ArrowRight') face ? p.u += st : p.x += st;
+  else if (e.key === 'ArrowUp') face ? p.v += st : p.y += st;
+  else if (e.key === 'ArrowDown') face ? p.v -= st : p.y -= st;
+  else if (e.key === 'r' || e.key === 'R') p.rot = ((p.rot || 0) + (e.shiftKey ? -90 : 90)) % 360;
+  else if (e.key === 'q' || e.key === 'Q') p.rot = (p.rot || 0) - 5;
+  else if (e.key === 'e' || e.key === 'E') p.rot = (p.rot || 0) + 5;
+  else if (e.key === 'Delete' || e.key === 'Backspace') { removeSel(); e.preventDefault(); return; }
+  else if (e.key === 'Escape') { select(null); return; }
+  else used = false;
+  if (used) { e.preventDefault(); if (face) clampFace(p); changed(p, true); }
+});
+
+// ===================================================================== Beispiel
+function example() {
+  const c = { w: 83, h: 157, t: 33, wall: 2.0, r: 2.5 };
+  const dpY = c.h / 2 - 2.4 - 5.7 - 64.94 / 2;          // Display wie im ZOCKZIEGEL (oben, 5,7 mm Stirn)
+  const P = [];
+  const f = (type, u, v, extra = {}) => P.push(Object.assign({ uid: uid(), type, face: 'front', u, v, rot: 0, p: {}, label: '' }, extra));
+  const i = (type, x, y, lift, extra = {}) => P.push(Object.assign({ uid: uid(), type, x, y, lift, rot: 0, flip: false, p: {}, label: '' }, extra));
+  f('dpi35', 0, dpY);
+  f('joy5628', -20, -18);
+  const bx = 19, by = -24, R = 13, col = '#d8d4c6';     // 13 mm Abstand: die 12-mm-Taster berühren sich nicht
+  f('btn12', bx + R, by, { label: 'A', p: { color: '#c9473a' } });
+  f('btn12', bx, by - R, { label: 'B', p: { color: '#e0b040' } });
+  f('btn12', bx, by + R, { label: 'X', p: { color: '#3d7fc4' } });
+  f('btn12', bx - R, by, { label: 'Y', p: { color: '#3f9b5a' } });
+  f('btn6', -28, -56, { rot: 25, label: 'SELECT', p: { shape: 'länglich', cw: 10, chh: 4.5, out: 1, color: col } });
+  f('btn6', -15, -62, { rot: 25, label: 'START', p: { shape: 'länglich', cw: 10, chh: 4.5, out: 1, color: col } });
+  f('btn6', 2, -68, { label: 'MENU', p: { shape: 'eckig', cw: 5.5, out: 0.3, color: col } });
+  f('spk28', 24, -60);
+  P.push({ uid: uid(), type: 'slide', face: 'right', u: 0, v: -40, rot: 90, p: {}, label: 'EIN' });
+  // Innen: Pi steckt hinter dem Display auf dessen Buchsenleiste
+  const piTop = c.t / 2 - (c.wall + 7.6 + 14.1 + 2.54);
+  const backInner = -c.t / 2 + c.wall;
+  i('pi02w', 6.115, dpY - 28.72 + 11.5, piTop - 2.54 - 1.5 - backInner);
+  i('board', 0, -45, (c.t / 2 - 10 - 1.6) - backInner, { p: { bw: 74, bh: 58 } });
+  i('lipo', 0, -42, 0.5);
+  i('pbst', -21, 58, 0.5);
+  i('pam', 18, 62, 0.5);
+  i('pico', 0, -45, (c.t / 2 - 10 - 1.6) - backInner - 3.8, { flip: true });   // auf der Rückseite der eigenen Platine
+  return { case: c, parts: P };
+}
+
+// ===================================================================== Speichern
+let saveT = 0;
+function serialize() { return JSON.parse(JSON.stringify({ format: 'zockziegel-layout', version: 1, case: S.case, parts: S.parts })); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(serialize())); } catch (e) {} }, 400); }
+function validLayout(d) {
+  if (!d || d.format !== 'zockziegel-layout' || !d.case || !Array.isArray(d.parts)) return null;
+  const c = d.case, num = (v, a, b, def) => (typeof v === 'number' && isFinite(v) && v >= a && v <= b) ? v : def;
+  const out = { case: { w: num(c.w, 40, 300, 83), h: num(c.h, 40, 300, 157), t: num(c.t, 10, 80, 33), wall: num(c.wall, 1, 5, 2), r: num(c.r, 0, 20, 2.5) }, parts: [] };
+  for (const p of d.parts.slice(0, 300)) {
+    if (!p || !PARTS[p.type]) continue;
+    const P = PARTS[p.type], q = { uid: uid(), type: p.type, rot: num(p.rot, -3600, 3600, 0), label: String(p.label || '').slice(0, 8), p: {} };
+    for (const k in P.params) if (p.p && p.p[k] !== undefined) {
+      const d2 = P.params[k];
+      if (d2.type === 'select') { if (d2.opts.includes(p.p[k])) q.p[k] = p.p[k]; }
+      else if (d2.type === 'color') { if (/^#[0-9a-f]{6}$/i.test(p.p[k])) q.p[k] = p.p[k]; }
+      else q.p[k] = num(p.p[k], d2.min, d2.max, d2.def);
+    }
+    if (P.mount === 'face') { q.face = FACES[p.face] ? p.face : 'front'; q.u = num(p.u, -400, 400, 0); q.v = num(p.v, -400, 400, 0); }
+    else { q.x = num(p.x, -400, 400, 0); q.y = num(p.y, -400, 400, 0); q.lift = num(p.lift, -100, 200, 0); q.flip = !!p.flip; }
+    out.parts.push(q);
+  }
+  return out;
+}
+function load(layout) { S = layout; sel = null; syncCaseInputs(); rebuildAll(); renderInspector(); save(); }
+
+document.getElementById('bExample').addEventListener('click', () => load(example()));
+let clearArmed = 0;
+document.getElementById('bClear').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (Date.now() - clearArmed < 4000) { clearArmed = 0; b.textContent = 'Leeren'; load({ case: S.case, parts: [] }); return; }
+  clearArmed = Date.now(); b.textContent = 'Wirklich leeren?'; setTimeout(() => { if (clearArmed) { clearArmed = 0; b.textContent = 'Leeren'; } }, 4000);
+});
+
+// Datei
+const fMsg = document.getElementById('fMsg');
+let downloads = null;
+document.getElementById('fSave').addEventListener('click', async () => {
+  const data = JSON.stringify(serialize(), null, 1), filename = 'zockziegel-entwurf.json';
+  if (downloads) {
+    try { await downloads.save({ filename, data }); fMsg.textContent = 'Datei übergeben.'; fMsg.className = 'msg'; }
+    catch (err) { fMsg.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.' : 'Speichern als Datei geht hier nicht – nutze „Daten kopieren“.'; fMsg.className = 'msg' + (err && err.code === 'declined' ? '' : ' err'); }
+  } else if (!window.claude) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; a.click(); fMsg.textContent = 'Datei gespeichert.'; fMsg.className = 'msg';
+  } else { fMsg.textContent = 'Speichern als Datei ist in dieser Ansicht nicht verfügbar – nutze „Daten kopieren“.'; fMsg.className = 'msg err'; }
+});
+document.getElementById('fLoad').addEventListener('click', () => document.getElementById('fInput').click());
+document.getElementById('fInput').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { const l = validLayout(JSON.parse(rd.result)); if (!l) throw 0; load(l); fMsg.textContent = `„${f.name}“ geöffnet: ${l.parts.length} Teile.`; fMsg.className = 'msg'; } catch (err) { fMsg.textContent = 'Die Datei ist kein ZOCKZIEGEL-Entwurf.'; fMsg.className = 'msg err'; } };
+  rd.readAsText(f); e.target.value = '';
+});
+document.getElementById('fCopy').addEventListener('click', () => {
+  const txt = JSON.stringify(serialize());
+  navigator.clipboard.writeText(txt).then(() => { fMsg.textContent = 'Entwurf als Text in die Zwischenablage kopiert.'; fMsg.className = 'msg'; },
+    () => { fMsg.textContent = 'Kopieren nicht erlaubt.'; fMsg.className = 'msg err'; });
+});
+document.addEventListener('paste', e => {
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea') return;
+  const t = e.clipboardData && e.clipboardData.getData('text'); if (!t || t.indexOf('zockziegel-layout') < 0) return;
+  try { const l = validLayout(JSON.parse(t)); if (l) { load(l); fMsg.textContent = 'Entwurf aus der Zwischenablage eingefügt.'; fMsg.className = 'msg'; } } catch (err) {}
+});
+
+// Konto (db)
+let db = null; const dMsg = document.getElementById('dMsg'), dList = document.getElementById('dList');
+let drafts = [];
+function slug(s) { return (s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entwurf').slice(0, 60); }
+function renderDrafts() {
+  if (!db) { dList.innerHTML = ''; return; }
+  if (!drafts.length) { dList.innerHTML = `<li><span class="empty">Noch keine Entwürfe im Konto. Gib oben einen Namen ein und drück „Speichern“.</span></li>`; return; }
+  dList.innerHTML = drafts.map((d, i) => `<li><span><b>${esc(d.name || d.id)}</b><br><small>${esc((d.parts || []).length)} Teile · ${esc(d.saved ? new Date(d.saved).toLocaleString('de-CH') : '')}</small></span>
+    <span class="row" style="margin:0"><button class="btn small" type="button" data-dl="${i}">Öffnen</button><button class="btn small danger" type="button" data-dd="${i}">Löschen</button></span></li>`).join('');
+}
+dList.addEventListener('click', async e => {
+  const o = e.target.closest('[data-dl]'), del = e.target.closest('[data-dd]');
+  if (o) { const d = drafts[+o.dataset.dl]; const l = validLayout(d); if (l) { load(l); document.getElementById('dName').value = d.name || ''; dMsg.textContent = `„${d.name}“ geöffnet.`; } }
+  if (del) {
+    const d = drafts[+del.dataset.dd];
+    if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Sicher?'; setTimeout(() => { del.dataset.armed = ''; del.textContent = 'Löschen'; }, 4000); return; }
+    try { await db.doc('entwuerfe/' + d.id).delete(); dMsg.textContent = `„${d.name}“ gelöscht.`; dMsg.className = 'msg'; } catch (err) { dMsg.textContent = 'Löschen fehlgeschlagen.'; dMsg.className = 'msg err'; }
+  }
+});
+document.getElementById('dSave').addEventListener('click', async () => {
+  const name = document.getElementById('dName').value.trim();
+  if (!db) { dMsg.textContent = 'Speichern im Konto ist hier nicht verfügbar – nutze „Als Datei sichern“.'; dMsg.className = 'msg err'; return; }
+  if (!name) { dMsg.textContent = 'Bitte zuerst einen Namen eingeben.'; dMsg.className = 'msg err'; return; }
+  const body = Object.assign(serialize(), { name: name.slice(0, 80), saved: new Date().toISOString() });
+  try { await db.doc('entwuerfe/' + slug(name)).set(body); dMsg.textContent = `„${name}“ gespeichert.`; dMsg.className = 'msg'; }
+  catch (err) { dMsg.textContent = err && err.code === 'quota_exceeded' ? 'Speicher voll – alte Entwürfe löschen.' : 'Speichern fehlgeschlagen. Du brauchst Schreibrecht auf dieser Seite.'; dMsg.className = 'msg err'; }
+});
+
+// ===================================================================== Start
+function start(hot) {
+  let layout = null;
+  if (hot && hot.layout) layout = validLayout(hot.layout);
+  if (!layout) { try { layout = validLayout(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) { layout = null; } }
+  if (!layout) layout = example();
+  S = layout; syncCaseInputs(); renderShelf(); markCase(); applyTheme(); resize();
+  rebuildAll(); renderInspector(); setView('iso');
+  const firstFace = S.parts.find(p => p.type === 'joy5628'); if (firstFace && !hot) select(firstFace.uid);
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+window.claude?.hot?.snapshot?.(() => ({ layout: serialize() }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? null);
+
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+  window.claude.use('db').then(d => {
+    db = d;
+    if (!db) { dMsg.textContent = 'Speichern im Konto ist in dieser Ansicht nicht verfügbar – nutze „Als Datei sichern“.'; return; }
+    dMsg.textContent = 'Entwürfe werden geladen …';
+    const timer = setTimeout(() => { dMsg.textContent = 'Die gespeicherten Entwürfe sind gerade nicht erreichbar.'; }, 10000);
+    db.collection('entwuerfe').orderBy('saved', 'desc').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (dMsg.textContent.startsWith('Entwürfe werden') || dMsg.textContent.startsWith('Die gespeicherten')) dMsg.textContent = ''; }
+      drafts = snap.docs.map(x => Object.assign({ id: x.id }, x.data())); renderDrafts();
+    }, err => { clearTimeout(timer); dMsg.textContent = 'Entwürfe konnten nicht geladen werden.'; dMsg.className = 'msg err'; });
+  }).catch(() => {});
+} else {
+  dMsg.textContent = 'Speichern im Konto gibt es nur in der Ansicht bei Claude – hier „Als Datei sichern“ nutzen.';
+}
+</script>
