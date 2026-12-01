@@ -13,13 +13,18 @@ mkdir -p stl check
 
 run() {  # run <part> <mode> <ausgabedatei>
   if [[ "$OPENSCAD" == *oscad.mjs* ]]; then
-    $OPENSCAD . zockziegel.scad "$3" -D "part=\"$1\"" -D "mode=\"$2\""
+    $OPENSCAD . zockziegel.scad "$3" -D "part=\"$1\"" -D "mode=\"$2\"" -D "board_variant=\"$VARIANTE\""
   else
-    $OPENSCAD -o "$3" --export-format binstl -D "part=\"$1\"" -D "mode=\"$2\"" zockziegel.scad
+    $OPENSCAD -o "$3" --export-format binstl -D "part=\"$1\"" -D "mode=\"$2\"" -D "board_variant=\"$VARIANTE\"" zockziegel.scad
   fi
 }
 
-PRINT="front back dpad action_button pill_button menu_button lower_tray upper_tray spacer speaker_pad"
+# Standard ist der Aufbau mit der eigenen Hauptplatine (board_variant = "pcb" in der .scad-Datei).
+# Fuer den frueheren Lochraster-Aufbau:  VARIANTE=lochraster ./export_stl.sh   (dann kommt das
+# Lautsprecher-Druckstueck dazu, und die Traeger bekommen die Pfosten fuer Pico und Verstaerker).
+VARIANTE=${VARIANTE:-pcb}
+PRINT="front back dpad action_button pill_button menu_button lower_tray upper_tray spacer"
+if [[ "$VARIANTE" == "lochraster" ]]; then PRINT="$PRINT speaker_pad"; fi
 TESTS="test_button test_fit test_lip"
 MOCKS="mock_display mock_pi mock_board mock_pico mock_powerboost mock_pam mock_battery mock_speaker mock_plugs"
 

@@ -30,6 +30,8 @@ Danach `install.sh` ausführen (Kapitel 4.2, Schritt 3) und neu starten.
 | Typische Fehler | um einen Pin versetzt aufgesteckt · `config.txt`-Block fehlt oder steht vor einem `[cm4]`-Abschnitt · Bild steht kopf |
 | Fehlersuche | **Dunkel, Beleuchtung an:** `dmesg \| grep -i -E "dpi\|panel\|vc4"`. Auf das Hersteller-Overlay wechseln (Kapitel 4.2). **Beleuchtung aus:** `sudo pinctrl set 18 op dh` [F]. **Falsche Farben/Flimmern:** Sitz der Stiftleiste; Pixeltakt im Overlay prüfen. **Kopfüber:** in `kiosk.conf` `ZZ_COMPOSITOR=cage` und in `kiosk-session.sh` `cage -r -r --` verwenden, oder Kernel-Parameter `video=DPI-1:640x480M@60,rotate=180` [F]. |
 
+> **Mit der eigenen Hauptplatine** ([Kapitel 9](09_hauptplatine.md)): Das Bestücken und die Zwischentests der Platine stehen in 9.4 und ersetzen das Löten der Lochrasterplatine in Schritt 3 und den Aufbau des Tonfilters in Schritt 4. Die erwarteten Ergebnisse der Schritte bleiben gleich.
+
 ## Schritt 3 · Tasten einzeln und in Kombination testen
 
 | | |
@@ -105,15 +107,15 @@ Die drei Teststücke nach [Kapitel 5.5](05_gehaeuse_druck.md#55-teststücke--vor
 ### Montagefolge
 
 0. Wer graue Fugen möchte: **Fugen ausmalen**, solange die Schalen leer sind (Kapitel 5.2), und trocknen lassen.
-1. **Gewindeeinsätze** (12 Stück) in die Frontschale einschmelzen (entfällt bei der Variante ohne Einsätze): vier Dome der Tastenplatine, zwei Seitendome, zwei obere Dome, vier Eckdome.
+1. **Gewindeeinsätze** (12 Stück) in die Frontschale einschmelzen (entfällt bei der Variante ohne Einsätze): vier Dome der Hauptplatine, zwei Seitendome, zwei obere Dome, vier Eckdome.
 2. Frontschale mit der Sichtseite nach unten auf ein weiches Tuch legen. **Tasten einlegen:** Steuerkreuz (vorher Schraube M2 × 6 etwa 2,5 mm tief in seine Unterseite drehen), vier Aktionstasten, START/SELECT, MENU.
-3. **Lautsprecher** in den Ring legen (Litzen nach oben, Richtung Tastenplatine), Druckstück mit Schaumklebeband auf den Magneten.
-4. **Tastenplatine** auflegen (Taster treffen die Tastenkragen). An ihr hängen bereits alle Litzen, je 12–15 cm lang: 11 Tasten + GND zum Pico, 2 zum Schiebeschalter, 3 für den Ton, 3 für das Akkusignal. Noch nicht verschrauben.
+3. **Lautsprecher** in den Ring legen (Litzen nach oben, durch die Lücke im Ring). Auf der Hauptplatine klebt an der markierten Stelle Schaumklebeband (Kapitel 9.4, Schritt 10).
+4. **Hauptplatine** auflegen (Taster treffen die Tastenkragen, der Lappen liegt hinter dem Lautsprecher). Pico und Verstärker sitzen schon darauf; an ihr hängen die acht Litzen aus Kapitel 9.2, je 12–15 cm lang, und die zwei Lautsprecherlitzen. Noch nicht verschrauben.
 5. Vier **Distanzhülsen** auf die Bohrungen, **unteren Träger** darauf, mit vier Senkschrauben M2 × 14 und zwei M2 × 6 (Seitendome) verschrauben. Jede Taste probedrücken: klarer Klick. Steuerkreuz: Kippschraube so einstellen, dass ein Druck auf die Mitte nichts auslöst.
 6. **Display** einlegen (Schutzfolie ab; Buchsenleiste zeigt zur Tastenplatine). **Oberen Träger** auflegen, mit zwei M2,5 × 5 an den Display-Muttern und zwei M2 × 6 an den oberen Domen befestigen.
-7. **Ladeplatine** (Micro-USB zur linken Wand, Bauteile nach hinten) und **Verstärker** auf den oberen Träger schrauben.
-8. **Pi** auf die Buchsenleiste stecken (**ohne** Speicherkarte). **Pico** mit der Unterseite nach außen auf die Pfosten des unteren Trägers schrauben.
-9. **Verdrahten** nach Kapitel 3.3. Litzen links am Pi vorbei nach oben führen, nicht über den Akku.
+7. **Ladeplatine** (Micro-USB zur linken Wand, Bauteile nach hinten) auf den oberen Träger schrauben.
+8. **Pi** auf die Buchsenleiste stecken (**ohne** Speicherkarte).
+9. **Verdrahten** nach Kapitel 9.2 (acht Litzen) und Kapitel 3.3 (Stromversorgung Nr. 2, 3, 8). Litzen links am Pi vorbei nach oben führen, nicht über den Akku.
 10. **Akku** mit Schaumklebeband in die Wanne, Kabel durch die seitliche Aussparung; Stecker **zuletzt** und bei Schalter AUS einstecken.
 11. Offen testen (Schritte 3, 4, 8 wiederholen).
 12. **Rückschale** aufsetzen (Zunge in den Falz, kein Kabel einklemmen), vier Schrauben M2 × 10 durch die tiefen Bohrungen eindrehen – handfest. **Speicherkarte** durch den Schlitz einstecken.

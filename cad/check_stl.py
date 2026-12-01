@@ -44,7 +44,6 @@ PARTS = {  # Dateiname -> (Stueckzahl, Bezeichnung)
     "zockziegel_lower_tray.stl": (1, "Unterer Träger (Akku + Pico)"),
     "zockziegel_upper_tray.stl": (1, "Oberer Träger (Ladeplatine + Verstärker)"),
     "zockziegel_spacer.stl": (4, "Distanzhülse"),
-    "zockziegel_speaker_pad.stl": (1, "Druckstück Lautsprecher"),
     "zockziegel_test_button.stl": (1, "Teststück Tastenpassung"),
     "zockziegel_test_fit.stl": (1, "Teststück Bohrungen/Schlitze"),
     "zockziegel_test_lip.stl": (1, "Teststück Falz (2 Hälften)"),
@@ -198,7 +197,10 @@ def main() -> int:
     report = {"druckteile": [], "kollisionen": [], "montage_koerper": []}
     ok = True
     print("A) Druckdateien")
-    for name, (qty, label) in PARTS.items():
+    parts = dict(PARTS)
+    if os.path.exists(os.path.join(STL_DIR, "zockziegel_speaker_pad.stl")):      # nur beim Lochraster-Aufbau
+        parts["zockziegel_speaker_pad.stl"] = (1, "Druckstück Lautsprecher")
+    for name, (qty, label) in parts.items():
         res = check_part(os.path.join(STL_DIR, name))
         res["stueckzahl"], res["bezeichnung"] = qty, label
         report["druckteile"].append(res)

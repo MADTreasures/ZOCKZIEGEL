@@ -16,6 +16,9 @@
 
 part = "assembly"; // [assembly, exploded, paint_front, paint_back, front, back, dpad, action_button, pill_button, menu_button, lower_tray, upper_tray, spacer, speaker_pad, test_button, test_fit, test_lip, mock_display, mock_pi, mock_board, mock_pico, mock_powerboost, mock_pam, mock_battery, mock_speaker, mock_plugs]
 mode = "print";    // [print, asm]
+// "pcb" = eigene Hauptplatine (Ordner pcb/): Pico und Verstaerker sitzen auf der Platine.
+// "lochraster" = frueherer Aufbau mit Lochrasterplatine (Pico am unteren, Verstaerker am oberen Traeger).
+board_variant = "pcb"; // [pcb, lochraster]
 
 /* [Druck und Passungen] */
 tol        = 0.25;  // radiales Spiel beweglicher Teile (Tasten in ihren Oeffnungen)
@@ -62,6 +65,16 @@ pb_cols = 24; pb_rows = 18;
 pb_w = 70; pb_h = 50; pb_t = 1.6;
 sw_h = 5.0;         // Taster 6x6 mm, Hoehe 5,0 mm ueber der Platine (Omron B3F-1020 o. baugleich)
 row0_y = 79.0;      // Y der obersten Lochreihe
+
+/* [Hauptplatine: eigene Leiterplatte (Ordner pcb/). Hauptfeld = pb_w x pb_h wie bisher, dazu ein Lappen nach unten] */
+mb_tab_x0 = 10.4; mb_tab_x1 = 72.6;   // Lappen: zwischen den Eckbloecken und Seitendomen der Frontschale
+mb_tab_y0 = 3.4;                      // Unterkante des Lappens (1 mm ueber der Innenwand)
+mb_r = 1.0;                           // Eckenradius der Platine
+mb_pico_x0 = 11.4; mb_pico_yc = 16.0; // Pico flach auf der Rueckseite: USB-Kante links, 1 mm hinter der Platinenkante
+mb_pam_x0 = 17.2; mb_pam_y1 = 32.85;  // Verstaerker hochkant auf der Vorderseite: linke Kante / Oberkante
+mb_pam_gap = 2.54; mb_pam_h = 3.0;    // Sockel der Stiftleiste zwischen Platine und Modul; Moduldicke inkl. Bauteile (Adafruit: 2 mm)
+mb_j1_x = 8.8; mb_j1_y0 = 59.5;       // Loetaugen fuer die Litzen: Spalte am linken Rand, oberstes Auge
+mb_pas_x0 = 30.0; mb_pas_y1 = 38.0; mb_pas_y2 = 35.0;   // Widerstaende/Kondensatoren: zwei Reihen unter START/SELECT
 
 /* [Tasten] */
 btn_d = 8.6;  btn_r = 1.0;  btn_out = 1.8;  flange = 1.3;  flange_t = 1.2;   // Aktionstasten: quadratisch, Kantenlaenge btn_d
@@ -481,6 +494,7 @@ module lower_tray() {
       // Pico: zwei Schraubpfosten (diagonal) und zwei Auflagen
       // (die beiden Pfosten am USB-Ende sind zur Buchse hin abgeflacht: die 8 mm breite
       //  Micro-USB-Buchse beginnt 1,7 mm neben der Lochmitte – Pico-Datenblatt, Abb. 3)
+      if (board_variant == "lochraster")
       for (i = [0 : 3]) translate([pico_x0 + pico_holes[i][0], pico_y0 + pico_holes[i][1], zb - pico_stand])
         linear_extrude(pico_stand + J) difference() {
           circle(d = 3.6);
@@ -493,6 +507,7 @@ module lower_tray() {
       translate([0, 0, zb - 0.01]) cylinder(d1 = 4.4, d2 = m2_clear, h = 1.25);
     }
     for (p = tray_side_boss) at(p) translate([0, 0, zb - 1]) cylinder(d = m2_clear, h = lt_t + 2);
+    if (board_variant == "lochraster")
     for (i = [0, 3]) translate([pico_x0 + pico_holes[i][0], pico_y0 + pico_holes[i][1], zb - pico_stand - 1])
       cylinder(d = selftap_d, h = pico_stand + lt_t + 2);
   }
@@ -526,13 +541,16 @@ module upper_tray() {
       // Ladeplatine: zwei Schraubpfosten + Auflage am anderen Ende
       for (h = pbst_holes) translate([pbst_x0 + h[0], pbst_y1 - h[1], zb - pbst_stand]) cylinder(d = 5, h = pbst_stand + J);
       translate([pbst_x0 + pbst[0] - 4, pbst_y1 - pbst[1] + 2, zb - pbst_stand]) cube([3, pbst[1] - 4, pbst_stand + J]);
-      // Verstaerker: zwei Schraubpfosten + Auflage
-      for (h = pam_holes) translate([pam_x0 + h[0], pam_y1 - h[1], zb - pam_stand]) cylinder(d = 4.6, h = pam_stand + J);
-      translate([pam_x0 + 6, pam_y1 - pam[1] + 1, zb - pam_stand]) cube([2.5, pam[1] - 2, pam_stand + J]);
+      // Verstaerker: zwei Schraubpfosten + Auflage (nur beim Lochraster-Aufbau; sonst sitzt er auf der Hauptplatine)
+      if (board_variant == "lochraster") {
+        for (h = pam_holes) translate([pam_x0 + h[0], pam_y1 - h[1], zb - pam_stand]) cylinder(d = 4.6, h = pam_stand + J);
+        translate([pam_x0 + 6, pam_y1 - pam[1] + 1, zb - pam_stand]) cube([2.5, pam[1] - 2, pam_stand + J]);
+      }
     }
     for (x = dp_nut_x) translate([dp_x0 + x, nut_y, zb - 1]) cylinder(d = m25_clear, h = ut_t + 2);
     for (p = ut_boss) at(p) translate([0, 0, zb - 1]) cylinder(d = m2_clear, h = ut_t + 2);
     for (h = pbst_holes) translate([pbst_x0 + h[0], pbst_y1 - h[1], zb - pbst_stand - 1]) cylinder(d = selftap_d, h = pbst_stand + ut_t + 2);
+    if (board_variant == "lochraster")
     for (h = pam_holes) translate([pam_x0 + h[0], pam_y1 - h[1], zb - pam_stand - 1]) cylinder(d = selftap_d, h = pam_stand + ut_t + 2);
   }
 }
@@ -619,8 +637,20 @@ module mock_pi() {
 module tact(p, rot = 0) {
   translate([p[0], p[1], z(pb_d)]) rotate(rot) { translate([-3, -3, 0]) cube([6, 6, 3.4]); cylinder(d = 3.5, h = sw_h); }
 }
+// Umriss der Hauptplatine: Hauptfeld (wie die Lochrasterplatine) + Lappen nach unten
+module mainboard2d() {
+  offset(r = mb_r) offset(delta = -mb_r) union() {
+    translate([pb_x0, pb_y0]) square([pb_w, pb_h]);
+    translate([mb_tab_x0, mb_tab_y0]) square([mb_tab_x1 - mb_tab_x0, pb_y0 - mb_tab_y0 + 1]);
+  }
+}
 module mock_board() {
-  box([pb_x0, pb_y0, z(pb_d + pb_t)], [pb_x0 + pb_w, pb_y1, z(pb_d)]);
+  if (board_variant == "pcb") {
+    translate([0, 0, z(pb_d + pb_t)]) linear_extrude(pb_t) mainboard2d();
+    box([mb_j1_x - 1.2, mb_j1_y0 - 8 * P - 1.2, z(pb_d + pb_t + 2.5)], [mb_j1_x + 1.2, mb_j1_y0 + 1.2, z(pb_d + pb_t)]);   // Loetaugen der Litzen
+  } else {
+    box([pb_x0, pb_y0, z(pb_d + pb_t)], [pb_x0 + pb_w, pb_y1, z(pb_d)]);
+  }
   box([pb_x0 + 9.5, pb_y0 + 2, z(pb_d + pb_t + 2.5)], [pb_x0 + pb_w - 9.5, pb_y1 - 2, z(pb_d + pb_t)]);   // Loetseite + Litzen (ohne Schraubecken)
   for (s = dpad_sw) tact([dpad_c[0] + s[0], dpad_c[1] + s[1]], s[2]);
   for (s = abxy_sw) tact([abxy_c[0] + s[0], abxy_c[1] + s[1]], s[2]);
@@ -630,10 +660,19 @@ module mock_board() {
   at(dpad_c) translate([0, 0, z(pb_d)]) cylinder(d = 3.8, h = 1.6);                                        // Kopf der Kippschraube
 }
 module mock_pico() {
-  zp = z(lt_d0 + lt_t + pico_stand);
-  box([pico_x0, pico_y0, zp - 1.0], [pico_x0 + pico[0], pico_y0 + pico[1], zp]);
-  box([pico_x0 - 1.3, pico_y0 + 6.5, zp], [pico_x0 + 4.5, pico_y0 + 14.5, zp + 2.8]);                      // Micro-USB (zeigt zur Platte)
-  box([pico_x0 + 2, pico_y0 + 1, zp - 3.0], [pico_x0 + pico[0] - 2, pico_y0 + pico[1] - 1, zp - 1.0]);     // Litzen
+  if (board_variant == "pcb") {
+    // flach auf der Rueckseite des Lappens: Platine 1,0 mm, darauf Bauteile (USB-Buchse 2,8 mm hoch)
+    zt = z(pb_d + pb_t);
+    y0 = mb_pico_yc - pico[1] / 2;
+    box([mb_pico_x0, y0, zt - 1.0], [mb_pico_x0 + pico[0], y0 + pico[1], zt]);
+    box([mb_pico_x0 - 1.3, mb_pico_yc - 4, zt - 1.0 - 2.8], [mb_pico_x0 + 4.5, mb_pico_yc + 4, zt - 1.0]);    // Micro-USB
+    box([mb_pico_x0 + 6, y0 + 2.5, zt - 1.0 - 2.0], [mb_pico_x0 + pico[0] - 2, y0 + pico[1] - 2.5, zt - 1.0]);   // Bauteile, Taster BOOTSEL
+  } else {
+    zp = z(lt_d0 + lt_t + pico_stand);
+    box([pico_x0, pico_y0, zp - 1.0], [pico_x0 + pico[0], pico_y0 + pico[1], zp]);
+    box([pico_x0 - 1.3, pico_y0 + 6.5, zp], [pico_x0 + 4.5, pico_y0 + 14.5, zp + 2.8]);                      // Micro-USB (zeigt zur Platte)
+    box([pico_x0 + 2, pico_y0 + 1, zp - 3.0], [pico_x0 + pico[0] - 2, pico_y0 + pico[1] - 1, zp - 1.0]);     // Litzen
+  }
 }
 module mock_powerboost() {
   zp = z(ut_d0 + ut_t + pbst_stand);
@@ -642,9 +681,19 @@ module mock_powerboost() {
   box([pbst_x0 - 0.4, pbst_y1 - pbst_usb_y - 4, zp - 1.6 - 2.7], [pbst_x0 + 5.6, pbst_y1 - pbst_usb_y + 4, zp - 1.6]); // Micro-USB
 }
 module mock_pam() {
-  zp = z(ut_d0 + ut_t + pam_stand);
-  box([pam_x0, pam_y1 - pam[1], zp - 1.6], [pam_x0 + pam[0], pam_y1, zp]);
-  box([pam_x0 + 1, pam_y1 - pam[1] + 1, zp - 1.6 - 3.5], [pam_x0 + pam[0] - 1, pam_y1 - 1, zp - 1.6]);
+  if (board_variant == "pcb") {
+    // hochkant auf der Vorderseite des Lappens, auf einer 5-poligen Stiftleiste (Sockel als Abstandhalter)
+    zf = z(pb_d);
+    hy = mb_pam_y1 - 3.048;                                                                             // Stiftreihe (Eagle-Datei)
+    box([mb_pam_x0, mb_pam_y1 - pam[0], zf + mb_pam_gap], [mb_pam_x0 + pam[1], mb_pam_y1, zf + mb_pam_gap + mb_pam_h]);
+    box([mb_pam_x0 + 1.27, hy - 1.27, zf], [mb_pam_x0 + 13.97, hy + 1.27, zf + mb_pam_gap]);            // Sockel der Stiftleiste
+    box([mb_pam_x0 + 1.9, hy - 0.6, zf + mb_pam_gap + mb_pam_h], [mb_pam_x0 + 13.3, hy + 0.6, zf + mb_pam_gap + mb_pam_h + 0.6]);   // gekuerzte Stifte + Lot
+    box([mb_pam_x0 + 1.9, hy - 0.9, z(pb_d + pb_t + 1.6)], [mb_pam_x0 + 13.3, hy + 0.9, z(pb_d + pb_t)]);   // Loetstellen auf der Rueckseite
+  } else {
+    zp = z(ut_d0 + ut_t + pam_stand);
+    box([pam_x0, pam_y1 - pam[1], zp - 1.6], [pam_x0 + pam[0], pam_y1, zp]);
+    box([pam_x0 + 1, pam_y1 - pam[1] + 1, zp - 1.6 - 3.5], [pam_x0 + pam[0] - 1, pam_y1 - 1, zp - 1.6]);
+  }
 }
 module mock_battery() {
   box([W / 2 - bat_l / 2, bat_y0 + 0.75, z(lt_d0 + lt_t + 0.2 + bat_t)], [W / 2 + bat_l / 2, bat_y0 + 0.75 + bat_w, z(lt_d0 + lt_t + 0.2)]);
@@ -684,7 +733,7 @@ if (part == "assembly") {
   color(col_back, 0.35) back_shell();
   color(col_joints) { paint_front(); paint_back(); }
   color(col_buttons) buttons_asm();
-  color(col_trays) { lower_tray(); upper_tray(); spacers_asm(); speaker_pad_asm(); }
+  color(col_trays) { lower_tray(); upper_tray(); spacers_asm(); if (board_variant == "lochraster") speaker_pad_asm(); }
   mocks();
 } else if (part == "exploded") {
   translate([0, 0, 60]) { color(col_front) front_shell(); color(col_joints) paint_front(); }

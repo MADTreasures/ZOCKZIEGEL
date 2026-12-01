@@ -96,6 +96,8 @@ Der Raspberry-Pi-Aufbau aus den Kapiteln 1–7 bleibt als durchgerechnete, aber 
 
 ## 8.9 Eigene Platine fertigen lassen? – Davon rate ich ab
 
+> **Nachtrag v0.4:** Gemeint ist hier ein **eigener Rechner** auf eigener Platine – dabei bleibt es. Eine einfache **Trägerplatine** für Tasten, Pico und Verstärker gibt es inzwischen: [Kapitel 9](09_hauptplatine.md).
+
 Die Idee liegt nahe, löst das Preisproblem aber nicht, sondern verschärft es:
 
 | Punkt | Warum |

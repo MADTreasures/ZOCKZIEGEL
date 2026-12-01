@@ -1,0 +1,115 @@
+{
+ "pruefungen": [
+  {
+   "pruefung": "DRC: keine Regelverstoesse",
+   "ergebnis": "bestanden",
+   "detail": "0 Verstoesse "
+  },
+  {
+   "pruefung": "DRC: keine unverbundenen Anschluesse",
+   "ergebnis": "bestanden",
+   "detail": "0"
+  },
+  {
+   "pruefung": "11 Tastermitten = Mitten der Gehaeuseoeffnungen",
+   "ergebnis": "bestanden",
+   "detail": "groesste Abweichung 0.0000 mm"
+  },
+  {
+   "pruefung": "4 Befestigungsloecher = Dome der Frontschale",
+   "ergebnis": "bestanden",
+   "detail": "groesste Abweichung 0.0000 mm"
+  },
+  {
+   "pruefung": "Schiebeschalter mittig unter dem Schlitz",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "Platine passt in das guenstigste Fertigungsformat (100 x 100 mm)",
+   "ergebnis": "bestanden",
+   "detail": "70.00 x 79.01 mm"
+  },
+  {
+   "pruefung": "Platinenumriss haelt Abstand zu Wand, Eckbloecken, Seitendomen und Display",
+   "ergebnis": "bestanden",
+   "detail": "kleinster Abstand 1.00 mm (Eckblock unten links)"
+  },
+  {
+   "pruefung": "40 Randkontakte an den Stellen aus dem Datenblatt",
+   "ergebnis": "bestanden",
+   "detail": "groesste Abweichung 0.0000 mm"
+  },
+  {
+   "pruefung": "Flaechengroesse 1,6 x 3,2 mm, nur Rueckseite",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "Testpunkt TP3 an Datenblatt-Position (9.5 / 49.8)",
+   "ergebnis": "bestanden",
+   "detail": "Platine 12.60 / 17.00"
+  },
+  {
+   "pruefung": "Testpunkt TP2 an Datenblatt-Position (11.5 / 49.8)",
+   "ergebnis": "bestanden",
+   "detail": "Platine 12.60 / 15.00"
+  },
+  {
+   "pruefung": "TP3 = USB D+, TP2 = USB D- (Benennung nach Datenblatt Kap. 2.1 und KiCad-Bibliothek)",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "Pico: USB-Kante liegt hoechstens 1,3 mm hinter der Platinenkante (Stecker passt)",
+   "ergebnis": "bestanden",
+   "detail": "1.00 mm"
+  },
+  {
+   "pruefung": "Pico: Pins 3, 8, 13, 18, 23, 28, 33, 38 an GND; Pin 40 (VBUS) an +5V",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "11 Taster: Firmware-GPIO = Pico-Pin auf der Platine, Gegenkontakt an GND",
+   "ergebnis": "bestanden",
+   "detail": "UP=GP2, DOWN=GP3, LEFT=GP4, RIGHT=GP5, A=GP6, B=GP7, X=GP8, Y=GP9, START=GP10, SELECT=GP11, MENU=GP12"
+  },
+  {
+   "pruefung": "jedes Netz ist von Anschluss zu Anschluss durchgehend verbunden",
+   "ergebnis": "bestanden",
+   "detail": "20 Netze, 73 Anschluesse"
+  },
+  {
+   "pruefung": "kein Kurzschluss zwischen verschiedenen Netzen",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "unbenutzte Loetaugen beruehren kein Netz",
+   "ergebnis": "bestanden",
+   "detail": "44 freie Augen"
+  }
+ ],
+ "bestanden": true,
+ "drc": {
+  "verstoesse": 0,
+  "unverbunden": 0,
+  "footprint_fehler": 0,
+  "arten": {},
+  "schwere": {
+   "error": 0,
+   "warning": 0
+  }
+ },
+ "platine_mm": [
+  70.0,
+  79.01
+ ],
+ "zaehlung": {
+  "leiterbahnstuecke": 188,
+  "vias": 72,
+  "loetaugen": 117,
+  "bohrungen_nicht_metallisiert": 8
+ }
+}

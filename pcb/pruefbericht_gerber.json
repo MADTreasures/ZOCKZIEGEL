@@ -1,0 +1,58 @@
+{
+ "pruefungen": [
+  {
+   "pruefung": "alle 9 Fertigungsdateien vorhanden",
+   "ergebnis": "bestanden",
+   "detail": ""
+  },
+  {
+   "pruefung": "metallisierte Bohrungen (Loetaugen + Vias): Datei = Platine (Anzahl, Durchmesser, Lage)",
+   "ergebnis": "bestanden",
+   "detail": "149 Bohrungen: 72 x 0.50, 14 x 0.80, 19 x 1.00, 44 x 1.10"
+  },
+  {
+   "pruefung": "nicht metallisierte Bohrungen: Datei = Platine (Anzahl, Durchmesser, Lage)",
+   "ergebnis": "bestanden",
+   "detail": "8 Bohrungen: 2 x 1.30, 2 x 1.85, 4 x 2.20"
+  },
+  {
+   "pruefung": "Umriss in der Gerber-Datei hat die Sollgroesse",
+   "ergebnis": "bestanden",
+   "detail": "70.10 x 79.11 mm (Soll 70.00 x 79.01)"
+  },
+  {
+   "pruefung": "Kupfer, Loetstopp und Aufdruck beider Seiten enthalten Daten",
+   "ergebnis": "bestanden",
+   "detail": "bottom copper, bottom mask, bottom silk, mechanical outline, top copper, top mask, top silk"
+  },
+  {
+   "pruefung": "gerbonara liest dieselbe Zahl Bohrungen",
+   "ergebnis": "bestanden",
+   "detail": "157"
+  }
+ ],
+ "bestanden": true,
+ "dateien": [
+  "zockziegel_hauptplatine-B_Cu.gbl",
+  "zockziegel_hauptplatine-B_Mask.gbs",
+  "zockziegel_hauptplatine-B_Silkscreen.gbo",
+  "zockziegel_hauptplatine-Edge_Cuts.gm1",
+  "zockziegel_hauptplatine-F_Cu.gtl",
+  "zockziegel_hauptplatine-F_Mask.gts",
+  "zockziegel_hauptplatine-F_Silkscreen.gto",
+  "zockziegel_hauptplatine-NPTH.drl",
+  "zockziegel_hauptplatine-PTH.drl"
+ ],
+ "bohrungen_PTH": {
+  "0.50 mm": 72,
+  "0.80 mm": 14,
+  "1.00 mm": 19,
+  "1.10 mm": 44
+ },
+ "bohrungen_NPTH": {
+  "1.30 mm": 2,
+  "1.85 mm": 2,
+  "2.20 mm": 4
+ },
+ "gerber_gelesen_mit": "gerbonara"
+}

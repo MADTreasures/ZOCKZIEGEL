@@ -25,9 +25,10 @@ const ASM = [
   ['check/asm_front.stl', C.shell, 70, 1], ['render/paint_front.stl', C.joint, 70, 1], ['check/asm_dpad.stl', C.btn, 95, 1], ['check/asm_action_button.stl', C.btn, 95, 1],
   ['check/asm_pill_button.stl', C.btn, 95, 1], ['check/asm_menu_button.stl', C.btn, 95, 1],
   ['check/mock_display.stl', C.lcd, 38, 1], ['check/mock_board.stl', C.board, 38, 1], ['check/mock_speaker.stl', C.spk, 38, 1],
-  ['check/asm_spacer.stl', C.tray, 18, 1], ['check/asm_speaker_pad.stl', C.tray, 18, 1], ['check/asm_upper_tray.stl', C.tray, 10, 1],
-  ['check/mock_pi.stl', C.pi, -12, 1], ['check/mock_powerboost.stl', C.blue, -12, 1], ['check/mock_pam.stl', C.blue, -12, 1],
-  ['check/asm_lower_tray.stl', C.tray, -28, 1], ['check/mock_battery.stl', C.bat, -50, 1], ['check/mock_pico.stl', C.pico, -50, 1],
+  ['check/mock_pam.stl', C.blue, 38, 1], ['check/mock_pico.stl', C.pico, 38, 1],
+  ['check/asm_spacer.stl', C.tray, 18, 1], ['check/asm_upper_tray.stl', C.tray, 10, 1],
+  ['check/mock_pi.stl', C.pi, -12, 1], ['check/mock_powerboost.stl', C.blue, -12, 1],
+  ['check/asm_lower_tray.stl', C.tray, -28, 1], ['check/mock_battery.stl', C.bat, -50, 1],
   ['check/asm_back.stl', C.shell2, -85, 1], ['render/paint_back.stl', C.joint, -85, 1],
 ];
 const VIEWS = [

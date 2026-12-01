@@ -2,6 +2,8 @@
 
 Kennzeichnung wie in [01](01_machbarkeit_hardware.md): **[F]** dokumentiert, **[A]** Annahme, **[S]** Schätzung, **[O]** offen. **Die gesamte Schaltung ist aus Herstellerunterlagen abgeleitet und nicht aufgebaut oder gemessen.**
 
+> **Mit der eigenen Hauptplatine** ([Kapitel 9](09_hauptplatine.md)) sind die Leitungen 5, 10, 11 und 19–30 dieser Tabelle Leiterbahnen; von Hand zu verdrahten bleiben die Stromversorgung (Nr. 2, 3, 8), der Lautsprecher (Nr. 14) und die acht Litzen aus Kapitel 9.2. Abschnitt 3.4 (Bestückungsplan Lochraster) gilt dann nicht mehr. Die Schaltung selbst ist dieselbe.
+
 ## 3.1 Überblick
 
 ```

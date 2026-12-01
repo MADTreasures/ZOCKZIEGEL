@@ -23,7 +23,7 @@ Längsschnitt (links = Unterkante des Geräts, oben = Front):
 
 ![Schnitt](img/schnitt_seite.png)
 
-Farben in den Bildern: ziegelrot = Schalen · grau = Fugen (ausgemalt dargestellt) und Tasten · gelb = Träger, Hülsen, Druckstück · schwarz = Display · grün = Pi und Pico · gold = Tastenplatine · blau = Ladeplatine und Verstärker · hellgrau = Akku.
+Farben in den Bildern: ziegelrot = Schalen · grau = Fugen (ausgemalt dargestellt) und Tasten · gelb = Träger und Hülsen · schwarz = Display · grün = Pi und Pico · gold = Hauptplatine · blau = Ladeplatine und Verstärker · hellgrau = Akku.
 
 ## 5.2 Aufbau
 
@@ -33,12 +33,13 @@ Außenmaße **83 × 157 × 33 mm**. Die Trennfuge läuft ringsum 14 mm hinter de
 |---|---|---|
 | Display | Glas liegt innen an der Frontwand; seitlich Gehäusewände, oben zwei Rippen, unten zwei Rippen; von hinten hält der **obere Träger** (an den zwei M2,5-Muttern des Displays und an zwei Domen der Frontschale verschraubt, 0,2 mm Vorspannung) | M5 (2×), M4 (2×), M1 (2×) |
 | Raspberry Pi | steckt in der Buchsenleiste des Displays; zwei Stützen in der Rückschale verhindern, dass er nach hinten herausrutscht (0,3 mm Luft) | – |
-| Tastenplatine | vier Dome in der Frontschale | M3 (4×), M1 (4×) |
-| unterer Träger | auf vier Distanzhülsen über der Tastenplatine (dieselben vier Senkschrauben) und zwei seitlichen Domen | M4 (2×), M1 (2×) |
+| Hauptplatine (Kapitel 9) | vier Dome in der Frontschale; ihr Lappen reicht nach unten hinter den Lautsprecher | M3 (4×), M1 (4×) |
+| unterer Träger | auf vier Distanzhülsen über der Hauptplatine (dieselben vier Senkschrauben) und zwei seitlichen Domen | M4 (2×), M1 (2×) |
 | Akku | Wanne im unteren Träger (64 × 52 × 9 mm), mit Schaumklebeband fixiert; drei Rippen der Rückschale halten ihn (0,5 mm Luft, Platz zum Aufquellen); vollständig von Kunststoff umgeben | M7 |
-| Pico | Unterseite nach außen, zwei Schrauben in Pfosten des unteren Trägers | M4 (2×) |
-| Ladeplatine, Verstärker | je zwei Schrauben in Pfosten des oberen Trägers | M4 (4×) |
-| Lautsprecher | Ring in der Frontschale, angedrückt vom Druckstück zwischen Magnet und unterem Träger | M7 |
+| Pico | flach auf die Rückseite der Hauptplatine gelötet (Lappen) | – |
+| Verstärker | auf einer Stiftleiste auf der Vorderseite der Hauptplatine | – |
+| Ladeplatine | zwei Schrauben in Pfosten des oberen Trägers | M4 (2×) |
+| Lautsprecher | Ring in der Frontschale, angedrückt vom Lappen der Hauptplatine (dazwischen Schaumklebeband) | M7 |
 | Gehäuse | vier Schrauben von hinten in die Eckdome; umlaufende Zunge/Falz richtet die Schalen aus | M2 (4×), M1 (4×) |
 
 ### Ziegelmauer-Optik
@@ -56,7 +57,7 @@ Das Gehäuse sieht aus wie ein Stück Klinkermauer: kantige Form (Eckenradius 2,
 
 So wird es dem Foto ähnlich:
 
-- **Farbe:** Schalen in mattem Ziegelrot/Terrakotta drucken, Tasten in Hellgrau oder Sandfarbe. Träger, Hülsen und Druckstück sieht man nicht – Restfilament genügt.
+- **Farbe:** Schalen in mattem Ziegelrot/Terrakotta drucken, Tasten in Hellgrau oder Sandfarbe. Träger und Hülsen sieht man nicht – Restfilament genügt.
 - **Graue Fugen:** dünnflüssige graue Acrylfarbe in die Fugen laufen lassen und die Oberfläche sofort mit einem Tuch abwischen; die Farbe bleibt nur in den Vertiefungen. Vorher am Tasten-Teststück üben, es hat dafür ein Stück Fuge. Alternative für Front und Rückseite: im Slicer bei 0,6 mm Höhe für eine Schicht auf graues Filament wechseln – dann ist der Fugengrund grau (an den Seitenflächen wirkt das nicht).
 - **Raue Oberfläche:** Front und Rückseite auf einer strukturierten Druckplatte drucken. Für die Seitenwände im Slicer „Fuzzy Skin“ (raue Außenhaut, nur Außenwände) einschalten.
 - **Fugen sauber halten:** Elefantenfuß-Kompensation im Slicer aktivieren, sonst laufen die 1,6-mm-Fugen der ersten Schicht zu.
@@ -83,10 +84,9 @@ Alle STL-Dateien liegen in `cad/stl/`, **Einheit Millimeter**, bereits in Drucka
 | `zockziegel_action_button.stl` | **4** | 11,2 × 11,2 × 5,3 | Kragen | quadratisch; alle Tasten zusammen in einem Druck |
 | `zockziegel_pill_button.stl` | **2** | 12,6 × 7,1 × 4,5 | Kragen | START und SELECT |
 | `zockziegel_menu_button.stl` | 1 | 8,1 × 8,1 × 3,8 | Kragen | |
-| `zockziegel_lower_tray.stl` | 1 | 77,4 × 80,1 × 11,0 | Platte | Akkuwanne zeigt nach oben |
-| `zockziegel_upper_tray.stl` | 1 | 77,2 × 39,3 × 4,6 | Platte | |
+| `zockziegel_lower_tray.stl` | 1 | 77,4 × 80,1 × 11,0 | Platte | Akkuwanne zeigt nach oben; seit v0.4 ohne Pfosten für den Pico |
+| `zockziegel_upper_tray.stl` | 1 | 77,2 × 39,3 × 4,6 | Platte | seit v0.4 ohne Pfosten für den Verstärker |
 | `zockziegel_spacer.stl` | **4** | 5,6 × 5,6 × 5,9 | Stirnfläche | Distanzhülsen |
-| `zockziegel_speaker_pad.stl` | 1 | 12,0 × 12,0 × 7,7 | Stirnfläche | Höhe hängt von der Lautsprecherhöhe ab (`spk_h`) |
 | `zockziegel_test_button.stl` | 1 | 34,0 × 30,0 × 8,5 | Frontseite | Teststück, siehe 5.5 |
 | `zockziegel_test_fit.stl` | 1 | 40,0 × 22,0 × 7,0 | – | Teststück |
 | `zockziegel_test_lip.stl` | 1 (2 Hälften) | 30,0 × 22,0 × 8,0 | – | Teststück |
@@ -153,7 +153,7 @@ Am wichtigsten sind die Tiefenmaße rund um Display und Pi: Aus ihnen ergeben si
 
 Durchgeführt mit `cad/check_stl.py` (trimesh, manifold3d). Ergebnis in `cad/check/pruefbericht.json`.
 
-| Prüfpunkt | Ergebnis für alle 15 Dateien |
+| Prüfpunkt | Ergebnis für alle 14 Dateien |
 |---|---|
 | geschlossener Volumenkörper | ja |
 | offene Kanten | 0 |
@@ -170,7 +170,7 @@ Die Prüfung hat während der Konstruktion mehrere echte Fehler aufgedeckt, die 
 
 ## 5.7 Virtuelle Montage
 
-Alle zehn Druckteile in Einbaulage plus neun vereinfachte Bauteil-Körper (Display, Pi mit Buchsen und Karte, Tastenplatine mit Tastern, Pico, Ladeplatine, Verstärker, Akku, Lautsprecher, Stecker): **171 Paare geprüft, kein Schnittvolumen über 0,05 mm³.**
+Alle neun Druckteile in Einbaulage plus neun vereinfachte Bauteil-Körper (Display, Pi mit Buchsen und Karte, Hauptplatine mit Tastern, Pico und Verstärker an ihren neuen Plätzen auf der Platine, Ladeplatine, Akku, Lautsprecher, Stecker): **18 Körper, 153 Paare geprüft, kein Schnittvolumen über 0,05 mm³** (Stand v0.4).
 
 Grenzen dieser Prüfung:
 
@@ -187,6 +187,8 @@ Grenzen dieser Prüfung:
 | `cad/check_stl.py` | Geometrie- und Kollisionsprüfung |
 | `cad/tools/render_views.mjs` | erzeugt die Bilder in `docs/img/` (Hilfswerkzeug) |
 | `cad/render/` | dünne Körper für die grau dargestellten Fugen – nur für die Bilder, nicht drucken |
+
+**Zwei Aufbauten:** `board_variant = "pcb"` (Standard seit v0.4: eigene Hauptplatine) oder `"lochraster"` (früherer Aufbau: Pfosten für Pico und Verstärker an den Trägern, zusätzliches Druckstück für den Lautsprecher; Export mit `VARIANTE=lochraster ./export_stl.sh`). Die fertigen Dateien des Lochraster-Aufbaus liegen in `zockziegel_v0.3.zip`.
 
 **In OpenSCAD von Hand:** Datei öffnen, oben `part = "front";` (oder im Customizer wählen) und `mode = "print";` setzen, F6 (Rendern), dann *Datei → Exportieren → STL*. `part = "assembly"` zeigt die Montage, `part = "exploded"` die Explosionsdarstellung.
 

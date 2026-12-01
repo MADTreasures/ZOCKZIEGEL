@@ -1,0 +1,10 @@
+** Drc report for /home/user/ZOCKZIEGEL/pcb/zockziegel_hauptplatine.kicad_pcb **
+** Created on 2026-12-01 04:19:58 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

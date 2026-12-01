@@ -2,6 +2,8 @@
 
 Preise in **Euro inkl. MwSt., Markt Deutschland, abgerufen am 30.11.2026**, ohne Versand. **[F]** = am Stichtag auf der Händlerseite gelesen, **[S]** = Schätzung (nicht geprüft). Lieferbarkeit schwankt stark; mehrere Teile waren am Stichtag nicht lieferbar (vermerkt).
 
+> **Mit der eigenen Hauptplatine** ([Kapitel 9](09_hauptplatine.md)) ändern sich einige Zeilen: E11 Lochraster entfällt, dafür kommt die Leiterplatte; M4 nur noch 7 Schrauben; Näheres in 9.3. **Mit dem Orange Pi Zero 3W** als Rechner passen E1, E3, E5 und E6 nicht mehr – siehe [Kapitel 10](10_orange_pi_zero_3w.md), dort gibt es noch keine geprüfte Einkaufsliste.
+
 > **Erst Stufe 1 bestellen, dann testen.** Mit Pi, Speicherkarte und einem Monitor kannst du Testschritt 7 (3D-Leistung) prüfen, bevor du Geld für den Rest ausgibst. Details in [06_bau_testplan.md](06_bau_testplan.md).
 
 ## 2.1 Elektronik
@@ -34,7 +36,7 @@ Preise in **Euro inkl. MwSt., Markt Deutschland, abgerufen am 30.11.2026**, ohne
 | M4 | Schrauben M2 × 6, Linsenkopf | ISO 7045 | 11 | 2 unterer Träger an Seitendomen · 2 oberer Träger an Frontschale · 2 Pico · 2 Ladeplatine · 2 Verstärker · 1 Kippgelenk im Steuerkreuz | in M2 | |
 | M5 | Schrauben **M2,5 × 5**, Linsenkopf | ISO 7045 | 2 | oberer Träger an die zwei Muttern auf der Displayrückseite | in M2 | Nicht länger als 5 mm (Sackgewinde, 4 mm tief). |
 | M6 | Filament | PLA oder PETG, 1,75 mm; **mattes Ziegelrot/Terrakotta** für die Schalen (ca. 100 g), Hellgrau oder Sandfarbe für die Tasten (ca. 10 g), Rest beliebig | ca. 150 g | alle Druckteile inkl. Teststücke (Teilevolumen zusammen 110 cm³) | ca. 3,50 € [S] (anteilig) | – |
-| M7 | Schaumklebeband doppelseitig, 1 mm; Kaptonband; Schrumpfschlauch | – | – | Akku fixieren, Lautsprecher-Druckstück, Isolation | ca. 4 € [S] | – |
+| M7 | Schaumklebeband doppelseitig, 1 mm; Kaptonband; Schrumpfschlauch | – | – | Akku fixieren, Lautsprecher andrücken, Isolation | ca. 4 € [S] | – |
 
 Kühlung: zunächst **keine**. Falls Testschritt 7 mehr als 75 °C zeigt: selbstklebender Kühlkörper 14 × 14 × 6 mm auf den Prozessor (zwischen Pi und Display sind rund 9 mm Platz) – ca. 1 € [S].
 
