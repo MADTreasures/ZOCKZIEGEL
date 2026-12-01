@@ -86,6 +86,29 @@ Scheitert Schritt 5, hast du ein funktionierendes Retro-Handheld und nichts zers
 
 Der Raspberry-Pi-Aufbau aus den Kapiteln 1–7 bleibt als durchgerechnete, aber teure Variante im Projekt.
 
+## 8.8 Importkosten – meist kein Problem
+
+| Wohin | Was bei einem Gerät um 25–30.– anfällt | Quelle |
+|---|---|---|
+| Schweiz | voraussichtlich **nichts**: Laut Schweizerischer Post wird keine Steuer erhoben, wenn der Betrag unter 5 Franken liegt – das entspricht beim Normalsatz von 8,1 % einem Warenwert bis rund 62 Franken (inkl. Versand). Das BAZG formuliert die 5-Franken-Regel für „Zollabgaben“; ob es bei deiner Sendung genauso gehandhabt wird, kann ich nicht garantieren [O]. | [^chpost], [^bazg] |
+| Deutschland / EU | Seit 1. Juli 2026 pauschal **3 € Zoll** je Warenart bei Sendungen unter 150 €; dazu die Einfuhrumsatzsteuer, die bei den großen Plattformen üblicherweise schon im angezeigten Preis steckt [A]. | [^evz], [^bmf] |
+| Ohne Import | Auf Ricardo wurden R36S-Geräte ab 35.– angeboten (Stand 1.12.2026, Angebote wechseln). | [^ricardo] |
+
+## 8.9 Eigene Platine fertigen lassen? – Davon rate ich ab
+
+Die Idee liegt nahe, löst das Preisproblem aber nicht, sondern verschärft es:
+
+| Punkt | Warum |
+|---|---|
+| **Was die Platine sein müsste** | Für HTML5 braucht es einen Browser und damit einen kleinen Linux-Rechner: Prozessor im Kugelraster-Gehäuse, separater Arbeitsspeicher mit schnellen, längenabgeglichenen Leitungen, Spannungsversorgung mit mehreren Schienen, 4–6 Lagen. Das ist Entwicklungsarbeit für Fachleute über Wochen, nicht eine Platine wie für Taster und Leuchtdioden. |
+| **Kosten** | Fertiger verlangen Mindestmengen (typisch 5 Stück) und Einrichtungskosten für die maschinelle Bestückung. Für eine erste Kleinserie ist mit **mehreren hundert Franken** zu rechnen [S] – und die erste Version läuft oft nicht. |
+| **Import** | Auch diese Platinen kämen aus China, mit einem Warenwert weit über der Freigrenze. |
+| **Warum das R36S so billig ist** | Es wird zu Zehntausenden gebaut. Ein Einzelstück kann damit nie mithalten. |
+| **Einfache Chips mit eingebautem Speicher** | Es gibt Prozessoren mit 64–128 MB Speicher im selben Gehäuse, die sich auf einfachen Platinen verbauen lassen. Für einen Browser sind sie viel zu schwach – also kein HTML5. |
+| **Was ich leisten kann** | Eine solche Rechnerplatine kann ich hier weder simulieren noch testen. Dateien dafür abzuliefern, die „fertigungsreif“ aussehen, wäre unseriös. Eine einfache zweilagige Platine (etwa die Tastenplatine des Raspberry-Pi-Aufbaus) kann ich zeichnen – sie macht das Gerät aber nicht billiger. |
+
+**Was an „custom“ sinnvoll ist: das Betriebssystem.** Für ein gekauftes Gerät wie das R36S lässt sich ein abgespecktes Linux bauen, das nach dem Einschalten direkt ins ZOCKZIEGEL-Menü startet. Das ist reine Software, kostet nichts und läuft von einer zweiten Speicherkarte. Entwickeln kann ich es nur zusammen mit dir, weil jeder Stand auf dem echten Gerät ausprobiert werden muss.
+
 ## Quellen
 
 [^wiki]: Handhelds Wiki, R36S Overview – <https://handhelds.wiki/R36S_Overview>
@@ -96,3 +119,8 @@ Der Raspberry-Pi-Aufbau aus den Kapiteln 1–7 bleibt als durchgerechnete, aber 
 [^darkos]: dArkOS (Debian-basiert) – <https://github.com/kutaos/dArkOS>; dArkOSRE für R36 – <https://github.com/southoz/dArkOSRE-R36>
 [^ifixit]: iFixit, R36S Teardown – <https://www.ifixit.com/Teardown/R36S+Teardown/220069>
 [^opi]: Tom's Hardware zum Orange Pi Zero 2W – <https://www.tomshardware.com/news/orange-pi-zero-2w-released>
+[^chpost]: Schweizerische Post, Einfuhrbestimmungen Schweiz 2026 – <https://international.post.ch/wissen/zollbestimmungen-der-schweiz>
+[^bazg]: BAZG, Interneteinkauf und Postsendungen – <https://www.bazg.admin.ch/de/interneteinkauf-postsendungen-informationen-einfuhr>
+[^evz]: Europäisches Verbraucherzentrum, Zollpauschale ab 1. Juli 2026 – <https://www.evz.de/themen/einkaufen-digitales/online-handel/zollpauschale-eu/>
+[^bmf]: Bundesfinanzministerium, Wegfall der 150-Euro-Zollfreigrenze – <https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Zoll/wegfall-der-150-euro-zollfreigrenze.html>
+[^ricardo]: Ricardo, Suche „r36s“ – <https://www.ricardo.ch/de/s/r36s/>
