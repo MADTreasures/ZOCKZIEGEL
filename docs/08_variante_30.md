@@ -111,6 +111,29 @@ Die Idee liegt nahe, löst das Preisproblem aber nicht, sondern verschärft es:
 
 **Was an „custom“ sinnvoll ist: das Betriebssystem.** Für ein gekauftes Gerät wie das R36S lässt sich ein abgespecktes Linux bauen, das nach dem Einschalten direkt ins ZOCKZIEGEL-Menü startet. Das ist reine Software, kostet nichts und läuft von einer zweiten Speicherkarte. Entwickeln kann ich es nur zusammen mit dir, weil jeder Stand auf dem echten Gerät ausprobiert werden muss.
 
+## 8.10 Offene Rechner-Boards, die man nachbauen darf
+
+Stand 1.12.2026, aus den Herstellerseiten gelesen; **nichts davon getestet oder nachgebaut**. Es gibt Linux-Rechner, deren vollständige Konstruktionsdaten veröffentlicht sind – die darf man kopieren und fertigen lassen.
+
+| | Olimex A64-OLinuXino | LCKFB „TaishanPi“ RK3566 | zum Vergleich: Orange Pi Zero 3W |
+|---|---|---|---|
+| Offenheit | als Open-Source-Hardware zertifiziert (OSHWA BG000042); CAD-Quellen und Stückliste auf GitHub [F] | auf der Plattform des Fertigers als offen geführt (GPL 3.0, zugleich „nicht kommerziell“) [F]; Dateien im Format EasyEDA, Download über einen chinesischen Cloud-Dienst, Stückliste auf der Projektseite nicht hinterlegt [F] | keine Konstruktionsdaten |
+| Prozessor | Allwinner A64, 4 × Cortex-A53, 1,2 GHz – dieselbe Klasse wie der Pi Zero 2 W [F] | Rockchip RK3566 (schneller; Daten auf den gelesenen Seiten nicht genannt) | A733, 2 × A76 + 6 × A55 |
+| Grafik | Mali-400 MP2 [F] → bestenfalls WebGL 1 [A] | nicht gelesen | PowerVR, Treiber geschlossen |
+| Arbeitsspeicher | 1 oder 2 GB [F] | nicht gelesen | 1–12 GB |
+| Für ein Handheld nützlich | HDMI, LCD-Anschluss (40-polig) und MIPI-DSI, **Ladeschaltung für LiPo-Akku eingebaut**, Kopfhörerausgang, USB-Host [F] | nicht gelesen | Mini-HDMI, DSI |
+| Größe | 90 × 62,5 mm [F] | nicht gelesen | 65 × 32 mm |
+| Fertig kaufen | 63,74 € beim Hersteller, lieferbar [F] | 580 Yuan für die auf der Projektseite verlinkte Ausführung [F] | 25 US-$ |
+| Betriebssystem | Linux und Android, Abbilder vom Hersteller [F] | Android, Linux (laut Inhaltsverzeichnis der Anleitung) [F] | Linux, Android |
+| Sprache der Unterlagen | Englisch | Chinesisch | Englisch/Chinesisch |
+
+**Einordnung:**
+
+- **„Nachbauen dürfen“ heißt nicht „billig nachbauen können“.** Auch diese Boards haben Prozessor und Speicher mit Hunderten Kontakten unter dem Gehäuse und mehrere Lagen (Lagenzahl nicht geprüft). Das Bestücken muss der Fertiger übernehmen, und er muss die Chips beschaffen können [O]. Für eine Handvoll Platinen ist mit einem Mehrfachen des Kaufpreises eines fertigen Boards zu rechnen [S].
+- Der Vorteil einer **exakten** Kopie eines offenen Boards: Die Software des Herstellers läuft darauf unverändert. Jede Änderung am Layout (kleiner machen, Tasten dazu) ist dagegen Entwicklungsarbeit mit dem Risiko, dass die erste Serie nicht startet.
+- Das Olimex-Board ist nicht schneller als der Raspberry Pi Zero 2 W, bringt aber Ladeschaltung, Display-Anschluss und Tonausgang schon mit. Ob der Browser darauf WebGL beschleunigt, ist [O]; welches Display an den 40-poligen Anschluss passt, ebenfalls.
+- Sinnvolle Reihenfolge wäre auch hier: **ein** fertiges Board kaufen, den 3D-Leistungstest aus Kapitel 10.5 laufen lassen, erst dann über eigene Kopien entscheiden.
+
 ## Quellen
 
 [^wiki]: Handhelds Wiki, R36S Overview – <https://handhelds.wiki/R36S_Overview>
@@ -126,3 +149,6 @@ Die Idee liegt nahe, löst das Preisproblem aber nicht, sondern verschärft es:
 [^evz]: Europäisches Verbraucherzentrum, Zollpauschale ab 1. Juli 2026 – <https://www.evz.de/themen/einkaufen-digitales/online-handel/zollpauschale-eu/>
 [^bmf]: Bundesfinanzministerium, Wegfall der 150-Euro-Zollfreigrenze – <https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Zoll/wegfall-der-150-euro-zollfreigrenze.html>
 [^ricardo]: Ricardo, Suche „r36s“ – <https://www.ricardo.ch/de/s/r36s/>
+- Olimex, A64-OLinuXino (Daten, Preis, OSHW-Zertifikat, Verweis auf die CAD-Quellen): <https://www.olimex.com/Products/OLinuXino/A64/A64-OLinuXino/open-source-hardware>
+- CNX Software, „A64-OLinuXino Open Source Hardware … Launched for 50 Euros“, 6.6.2017: <https://www.cnx-software.com/2017/06/06/a64-olinuxino-open-source-hardware-allwinner-a64-development-board-launched-for-50-euros/>
+- LCKFB/EasyEDA, TaishanPi RK3566, Projektseite und Anleitung: <https://oshwhub.com/li-chuang-kai-fa-ban/li-chuang-tai-shan-pai-kai-fa-ban> · <https://openkits-wiki.easyeda.com/zh-hans/tspi-rk3566/open-source-hardware/>
